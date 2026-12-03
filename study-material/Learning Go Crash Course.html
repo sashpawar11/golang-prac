@@ -1,0 +1,2667 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Learning Go Crash Course</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky chapter rail on the left, one 74ch reading column; explainers break out to full column width. */
+:root{
+  --bg:#f3f6f7; --surface:#ffffff; --ink:#13212a; --muted:#5b6c76; --line:#d5dfe3;
+  --accent:#0a7aa0; --accent-soft:#dcf0f6; --bad:#bf3f2b; --bad-soft:#fbe4df;
+  --good:#2b8549; --good-soft:#def2e4; --warn:#9a6200; --warn-soft:#faedd3;
+  --code-bg:#0f1b22; --code-ink:#dbe7ec; --code-dim:#7f97a3; --code-kw:#6fd0f0; --code-str:#b5e08a; --code-num:#f5b46a; --code-fn:#e7a6f0;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1318; --surface:#131d24; --ink:#e2ebee; --muted:#93a4ad; --line:#24343d;
+  --accent:#52c2e4; --accent-soft:#10303b; --bad:#f07c66; --bad-soft:#3a1d17;
+  --good:#6dcd8b; --good-soft:#14301e; --warn:#e5b04f; --warn-soft:#33270f;
+  --code-bg:#091015; --code-ink:#dbe7ec; --code-dim:#7a919c; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1318; --surface:#131d24; --ink:#e2ebee; --muted:#93a4ad; --line:#24343d;
+  --accent:#52c2e4; --accent-soft:#10303b; --bad:#f07c66; --bad-soft:#3a1d17;
+  --good:#6dcd8b; --good-soft:#14301e; --warn:#e5b04f; --warn-soft:#33270f;
+  --code-bg:#091015; --code-ink:#dbe7ec; --code-dim:#7a919c; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:0}}
+/* rail */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;padding-block:28px 40px}
+.rail h2{font-family:var(--f-display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.rail a{display:grid;grid-template-columns:26px 1fr 16px;align-items:baseline;gap:4px;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+.rail a:hover{background:var(--accent-soft)}
+.rail a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.rail .n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.rail .ck{color:var(--good);font-size:12px;visibility:hidden}
+.rail a.done .ck{visibility:visible}
+.rail .prog{margin-top:16px;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+@media (max-width:900px){
+  .rail{position:static;max-height:none;padding-block:12px 0}
+  .rail details{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px}
+  .rail summary{cursor:pointer;font-family:var(--f-display);font-weight:600}
+}
+@media (min-width:901px){.rail summary{display:none}.rail details>*:not(summary){display:block}}
+/* main */
+main{min-width:0;padding-block:28px 120px}
+.col{max-width:74ch}
+.hero{padding-block:20px 8px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.eyebrow{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-size:clamp(34px,5.4vw,56px);line-height:1.02;letter-spacing:-.025em;margin:.25em 0 .3em;text-wrap:balance}
+h1 .k{color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.meta b{color:var(--ink);font-weight:600}
+section.ch{padding-top:40px;margin-top:40px;border-top:1px solid var(--line)}
+.ch-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.ch-num{font-family:var(--f-mono);font-size:14px;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:1px 7px}
+h2{font-family:var(--f-display);font-size:clamp(26px,3.6vw,34px);letter-spacing:-.015em;line-height:1.1;margin:.15em 0 .2em;text-wrap:balance}
+.thesis{font-size:17px;color:var(--muted);margin:.2em 0 1.2em}
+h3{font-family:var(--f-display);font-size:19.5px;margin:1.9em 0 .45em;letter-spacing:-.005em;text-wrap:balance}
+h4{font-size:15px;margin:1.2em 0 .3em;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+p{margin:.5em 0}
+ul,ol{padding-left:1.25em;margin:.4em 0}
+li{margin:.22em 0}
+li::marker{color:var(--muted)}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--accent-soft);color:var(--ink);padding:.06em .32em;border-radius:4px;overflow-wrap:anywhere}
+pre{margin:.75em 0 1em;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.6px;line-height:1.55}
+pre code{background:none;color:inherit;padding:0;font-size:inherit;overflow-wrap:normal}
+.token.comment{color:var(--code-dim);font-style:italic}
+.token.keyword,.token.builtin,.token.boolean{color:var(--code-kw)}
+.token.string,.token.char{color:var(--code-str)}
+.token.number{color:var(--code-num)}
+.token.function{color:var(--code-fn)}
+.token.operator,.token.punctuation{color:#a9bcc6}
+table{border-collapse:collapse;font-size:14px;width:100%;margin:.6em 0 1em}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td code{white-space:nowrap}
+.call{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);border-radius:8px;padding:10px 14px;margin:1em 0;font-size:15px}
+.call b.t{font-family:var(--f-display);display:block;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.call.trap{border-left-color:var(--bad)} .call.trap b.t{color:var(--bad)}
+.call.rule{border-left-color:var(--good)} .call.rule b.t{color:var(--good)}
+.call.ver{border-left-color:var(--warn)} .call.ver b.t{color:var(--warn)}
+.call.rule b.t, .call b.t{color:var(--accent)}
+.call.trap b.t{color:var(--bad)} .call.rule b.t{color:var(--good)} .call.ver b.t{color:var(--warn)}
+.practice{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:1.6em 0 0}
+.practice h4{margin:.2em 0 .4em;color:var(--accent)}
+.done-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px}
+.done-row input{width:18px;height:18px;accent-color:var(--good)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:1em 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h4{margin:0 0 .3em;color:var(--ink);text-transform:none;letter-spacing:0;font-family:var(--f-display);font-size:16px}
+.card p{font-size:14.5px;color:var(--muted);margin:0}
+kbd{font-family:var(--f-mono);font-size:.82em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--surface)}
+/* explainer */
+.ex{margin:1.5em 0 1.8em;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:820px}
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 16px 4px;flex-wrap:wrap}
+.ex-head b{font-family:var(--f-display);font-size:16.5px}
+.ex-head span{font-family:var(--f-mono);font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.ex-view{position:relative;overflow:hidden;margin:6px 0 0}
+.ex-stage{position:absolute;left:0;top:0;width:640px;transform-origin:0 0}
+.ex-stage svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.a{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;font-family:var(--f-mono);font-size:14px;line-height:1.25;padding:2px 4px;white-space:pre-line;transition:background-color .35s,border-color .35s,color .35s;overflow:hidden}
+.a.acc{border-color:var(--accent);background:var(--accent-soft)}
+.a.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.a.good{border-color:var(--good);background:var(--good-soft)}
+.a.warn{border-color:var(--warn);background:var(--warn-soft)}
+.a.ghost{border-style:dashed;background:transparent;color:var(--muted)}
+.a.frame{align-items:flex-start;justify-content:flex-start;background:transparent;border-style:solid;border-color:var(--line);color:var(--muted);font-size:12.5px;padding:4px 8px;font-family:var(--f-display);font-weight:600;letter-spacing:.03em}
+.a.frame.acc{border-color:var(--accent);color:var(--accent)}
+.a.frame.bad{border-color:var(--bad);color:var(--bad);background:transparent}
+.a.frame.good{border-color:var(--good);color:var(--good);background:transparent}
+.a.txt{border:none;background:transparent;font-family:var(--f-body);font-size:13.5px;color:var(--muted)}
+.a.txt.acc{color:var(--accent);background:transparent}.a.txt.bad{color:var(--bad);background:transparent}.a.txt.good{color:var(--good);background:transparent}
+.a.dot{border-radius:50%;font-size:12px;font-weight:600}
+.arr{fill:none;stroke:var(--muted);stroke-width:2}
+.arr.acc{stroke:var(--accent)} .arr.bad{stroke:var(--bad)} .arr.good{stroke:var(--good)}
+.ex-code{margin:0 16px;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:8px 12px;font-family:var(--f-mono);font-size:13.5px;min-height:2.3em;white-space:pre-wrap;overflow-x:auto}
+.ex-say{padding:8px 16px 4px;font-size:15px;min-height:3.4em}
+.ex-ctl{display:flex;align-items:center;gap:8px;padding:6px 16px 14px;flex-wrap:wrap}
+.ex-ctl button{font:600 13.5px var(--f-body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.ex-ctl button:hover{border-color:var(--accent);color:var(--accent)}
+.ex-ctl button:focus-visible,.rail a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ex-ctl button.play{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.ex-dots{display:flex;gap:5px;margin-left:auto}
+.ex-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer}
+.ex-dots i.on{background:var(--accent)}
+.toc-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:14px 0}
+.toc-plan .card b{font-family:var(--f-mono);font-size:12px;color:var(--accent);display:block}
+</style>
+
+<div class="shell">
+<nav class="rail" aria-label="Chapters">
+ <details open><summary>Chapters &amp; progress</summary>
+  <h2>Chapters</h2>
+  <ol id="rail">
+   <li><a href="#start"><span class="n">00</span><span>How to use this</span><span class="ck"></span></a></li>
+   <li><a href="#ch1" data-ch="1"><span class="n">01</span><span>Environment</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch2" data-ch="2"><span class="n">02</span><span>Types &amp; declarations</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch3" data-ch="3"><span class="n">03</span><span>Composite types</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch4" data-ch="4"><span class="n">04</span><span>Blocks &amp; control flow</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch5" data-ch="5"><span class="n">05</span><span>Functions</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch6" data-ch="6"><span class="n">06</span><span>Pointers</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch7" data-ch="7"><span class="n">07</span><span>Types, methods, interfaces</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch8" data-ch="8"><span class="n">08</span><span>Generics</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch9" data-ch="9"><span class="n">09</span><span>Errors</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch10" data-ch="10"><span class="n">10</span><span>Modules &amp; packages</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch11" data-ch="11"><span class="n">11</span><span>Go tooling</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch12" data-ch="12"><span class="n">12</span><span>Concurrency</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch13" data-ch="13"><span class="n">13</span><span>Standard library</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch14" data-ch="14"><span class="n">14</span><span>Context</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch15" data-ch="15"><span class="n">15</span><span>Testing</span><span class="ck">✓</span></a></li>
+   <li><a href="#ch16" data-ch="16"><span class="n">16</span><span>Reflect, unsafe, cgo</span><span class="ck">✓</span></a></li>
+   <li><a href="#next"><span class="n">→</span><span>After the book</span><span class="ck"></span></a></li>
+  </ol>
+  <div class="prog"><span id="progtxt">0 of 16 chapters done</span><div class="bar"><i id="progbar"></i></div></div>
+ </details>
+</nav>
+
+<main>
+<div class="col">
+<header class="hero" id="start">
+ <div class="eyebrow">Condensed from Learning Go, 2nd ed. · Jon Bodner · Go 1.22</div>
+ <h1>Go, <span class="k">without the filler</span></h1>
+ <p class="lede">All 16 chapters cut down to the rules, mechanics and traps you need to write idiomatic Go. Every section from the book's table of contents is here, in book order, with step-through animations for the ideas that are hard to picture.</p>
+ <div class="meta"><span><b>16</b> chapters</span><span><b>16</b> animated explainers</span><span><b>48</b> practice tasks</span><span>Tick chapters off as you go. Progress stays in this browser.</span></div>
+</header>
+
+<h3 style="margin-top:0">How to study with this</h3>
+<ol>
+ <li><b>Read a chapter here first</b> (20–40 min). It's the map.</li>
+ <li><b>Read the matching book chapter</b> only for the sections that felt thin. The book has the full prose and longer examples.</li>
+ <li><b>Step through the explainers</b> until you can predict the next frame before clicking.</li>
+ <li><b>Do the practice tasks</b> in a real module (<code>go mod init practice</code>). Typing the code is where it sticks.</li>
+</ol>
+<div class="toc-plan">
+ <div class="card"><b>Week 1 · Chapters 1–5</b><p>Syntax, slices, maps, strings, functions, closures, defer. Build: a CLI word counter.</p></div>
+ <div class="card"><b>Week 2 · Chapters 6–9</b><p>Pointers, methods, interfaces, generics, errors. Build: an in-memory store behind an interface.</p></div>
+ <div class="card"><b>Week 3 · Chapters 10–13</b><p>Modules, tooling, goroutines, channels, stdlib. Build: a concurrent URL checker.</p></div>
+ <div class="card"><b>Week 4 · Chapters 14–16</b><p>Context, tests, fuzzing, reflection. Build: a tested JSON HTTP API with timeouts.</p></div>
+</div>
+<div class="call rule"><b class="t">The book's thesis</b>Go is deliberately <i>boring</i>: a small feature set (no inheritance, overloading, exceptions, named parameters) that you combine in a few well-worn ways. Writing Java or Python in Go syntax makes you unhappy. Learn the idioms, and readability, tooling and performance come with them.</div>
+</div>
+<div class="col">
+<!-- ============ CH 1 ============ -->
+<section class="ch" id="ch1" data-ch="1">
+<div class="ch-h"><span class="ch-num">CH 01</span><span class="eyebrow">Book pp. 1–15</span></div>
+<h2>Setting up your Go environment</h2>
+<p class="thesis">One toolchain does building, formatting, vetting and dependency management. Code lives in modules.</p>
+
+<h3>Install &amp; troubleshoot</h3>
+<ul>
+ <li>Install from go.dev/dl (or a package manager). Verify with <code>go version</code>.</li>
+ <li>Go compiles to a <b>single static native binary</b>: no VM or runtime to install on the target machine.</li>
+ <li>If <code>go</code> isn't found, put <code>/usr/local/go/bin</code> on <code>PATH</code>. Tools installed with <code>go install</code> land in <code>$HOME/go/bin</code> (<code>$GOPATH/bin</code>), so add that too.</li>
+ <li><code>go env</code> prints every Go environment variable.</li>
+</ul>
+
+<h3>Your first module</h3>
+<script type="text/x-sh">mkdir hello_world && cd hello_world
+go mod init hello_world        # creates go.mod: module path + Go version
+go build                        # produces ./hello_world
+go build -o hello               # choose the binary name</script>
+<script type="text/x-go">package main      // main package + main() = an executable
+
+import "fmt"
+
+func main() {
+    fmt.Println("Hello, world!")
+}</script>
+<ul>
+ <li>A <b>module</b> is a directory tree with a <code>go.mod</code> at its root. <code>go.mod</code> holds the module path, the minimum Go version and the dependencies. Don't hand-edit <code>require</code> lines; use <code>go get</code> and <code>go mod tidy</code>.</li>
+ <li><code>go run file.go</code> compiles to a temp dir and runs it. Good for trying things.</li>
+</ul>
+
+<h3>go fmt, go vet</h3>
+<ul>
+ <li><code>go fmt ./...</code> rewrites code to the one standard format. Nobody argues about style. <code>./...</code> means "this dir and all subdirs".</li>
+ <li><b>Semicolon insertion rule:</b> the lexer inserts <code>;</code> after a line ending in an identifier, literal, <code>)</code>, <code>]</code>, <code>}</code>, or keywords like <code>return</code>/<code>break</code>. That is why the opening <code>{</code> <b>must</b> sit on the same line as <code>func</code>, <code>if</code>, <code>for</code>.</li>
+ <li><code>go vet ./...</code> catches code that compiles but is probably wrong, such as a <code>Printf</code> format that doesn't match its arguments. Run fmt and vet before every commit.</li>
+</ul>
+
+<h3>Choose your tools</h3>
+<ul>
+ <li><b>VS Code</b> + the Go extension (uses <code>gopls</code>, the language server) or <b>GoLand</b> (JetBrains, paid). Both give debugging, refactoring and test running.</li>
+ <li><b>The Go Playground</b> (go.dev/play) runs code in the browser and shares it by URL. It can simulate multiple files with <code>-- name.go --</code> separators. Don't paste secrets: shared snippets are public.</li>
+</ul>
+
+<h3>Makefiles</h3>
+<script type="text/x-sh">.DEFAULT_GOAL := build
+.PHONY: fmt vet build clean
+fmt:
+	go fmt ./...
+vet: fmt
+	go vet ./...
+build: vet
+	go build
+clean:
+	go clean        # removes build output</script>
+<p>A Makefile makes the build repeatable: each target lists its prerequisites, so <code>make</code> always formats, vets and then builds. <code>.PHONY</code> stops make confusing a target with a file of the same name.</p>
+
+<h3>Compatibility promise &amp; staying up to date</h3>
+<ul>
+ <li>Go 1 promise: code that compiles on Go 1.x keeps compiling on later 1.y releases. (Bug and security fixes can change behavior. The language itself only grows.)</li>
+ <li>A new minor release ships about every 6 months. Upgrading is low risk: rebuild with the new toolchain. Since the compiler produces static binaries, deployed programs don't need a Go install.</li>
+</ul>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Run hello world in the Playground and share the link.</li>
+ <li>Add a <code>clean</code> target to the Makefile (hint: <code>go clean</code>).</li>
+ <li>Mangle the formatting (blank lines, odd indents), run <code>go fmt</code>, and see what it undoes. Then move a <code>{</code> onto its own line and run <code>go build</code>.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="1" id="done1"> I've finished chapter 1</label>
+</section>
+
+<!-- ============ CH 2 ============ -->
+<section class="ch" id="ch2" data-ch="2">
+<div class="ch-h"><span class="ch-num">CH 02</span><span class="eyebrow">Book pp. 17–36</span></div>
+<h2>Predeclared types and declarations</h2>
+<p class="thesis">Every variable has a usable zero value, types never convert silently, and the declaration style you choose tells the reader what you mean.</p>
+
+<h3>The zero value</h3>
+<p>A variable declared without a value gets its type's <b>zero value</b>: <code>0</code>, <code>0.0</code>, <code>false</code>, <code>""</code>, or <code>nil</code> for pointers, slices, maps, channels, functions and interfaces. There is no "uninitialized memory" bug class in Go. Design types so the zero value is useful.</p>
+
+<h3>Literals</h3>
+<div class="tw"><table>
+ <tr><th>Kind</th><th>Examples</th><th>Notes</th></tr>
+ <tr><td>Integer</td><td><code>1234</code> <code>0b1010</code> <code>0o755</code> <code>0x1F</code> <code>1_000_000</code></td><td>Use <code>0o</code> for octal (a bare leading 0 also means octal, which confuses readers). Underscores are only for readability.</td></tr>
+ <tr><td>Float</td><td><code>6.03e23</code> <code>0x1p-2</code></td><td>Decimal point or exponent.</td></tr>
+ <tr><td>Rune</td><td><code>'a'</code> <code>'\141'</code> <code>'\x61'</code> <code>'a'</code> <code>'\U00000061'</code> <code>'\n'</code></td><td>Single quotes. A rune is a Unicode code point.</td></tr>
+ <tr><td>String</td><td><code>"Greetings\n"</code> and <code>`raw \n "no escapes"`</code></td><td>Double quotes = interpreted. Backticks = raw (can span lines, no escapes).</td></tr>
+</table></div>
+<p>Literals are <b>untyped</b>: <code>var f float64 = 10</code> works because the literal <code>10</code> takes the type it's assigned to.</p>
+
+<h3>Booleans &amp; numeric types</h3>
+<ul>
+ <li><code>bool</code> is <code>true</code>/<code>false</code>. There is no truthiness: <code>if x</code> requires a bool, so write <code>if x != 0</code>.</li>
+ <li>Integers: <code>int8 int16 int32 int64</code>, <code>uint8 … uint64</code>. Aliases: <code>byte</code> = <code>uint8</code>, <code>rune</code> = <code>int32</code>. <code>int</code>/<code>uint</code> are 32 or 64 bits depending on the platform (64 on all modern targets). <code>uintptr</code> is for low-level code.</li>
+ <li><b>Which integer?</b> Use the exact size when the binary format or protocol demands it, write generics for library functions that should work with any integer, and use <code>int</code> everywhere else.</li>
+ <li>Integer ops: <code>+ - * / %</code>. Integer division <b>truncates toward zero</b>. Compound ops <code>+= &lt;&lt;=</code> etc. Bit ops <code>&amp; | ^ &amp;^ &lt;&lt; &gt;&gt;</code>. Overflow wraps silently.</li>
+ <li>Floats: <code>float32</code>, <code>float64</code>. Default to <code>float64</code>. IEEE 754, so floats are inexact: never use them for money, and never compare them with <code>==</code> (use an epsilon). Dividing a nonzero float by 0 gives <code>+Inf</code>/<code>-Inf</code>; 0/0 gives <code>NaN</code>. Integer division by zero panics.</li>
+ <li>Complex numbers exist (<code>complex64</code>, <code>complex128</code>, <code>real()</code>, <code>imag()</code>, <code>math/cmplx</code>). You will rarely need them.</li>
+ <li><code>min(a, b, …)</code> and <code>max(…)</code> are built in since Go 1.21 for any ordered type.</li>
+</ul>
+
+<h3>A taste of strings and runes</h3>
+<p>Strings are <b>immutable</b> byte sequences, usually UTF-8. Compare with <code>== != &lt; &gt;</code>, concatenate with <code>+</code>. <code>rune</code> represents one code point. Full details in chapter 3.</p>
+
+<h3>Explicit type conversion</h3>
+<script type="text/x-go">var x int = 10
+var y float64 = 30.2
+var sum1 float64 = float64(x) + y   // you MUST convert; no automatic promotion
+var sum2 int = x + int(y)            // int(30.2) truncates to 30
+var b byte = 100
+var sum3 int = x + int(b)            // even int vs byte needs a conversion</script>
+<p>Go never converts between types for you, including int↔int64 and int↔float. This is the price of explicitness, and it's why there's no truthiness either.</p>
+
+<h3>var versus :=</h3>
+<script type="text/x-go">var x int = 10      // explicit type
+var x = 10          // inferred
+var x int           // zero value
+var x, y int = 10, 20
+var (               // declaration list
+    a    int
+    b, c = 20, "hi"
+)
+x := 10             // short form: functions only, inferred type
+x, y := 10, "hi"    // := may REUSE existing vars if at least one on the left is new</script>
+<div class="call rule"><b class="t">Which form</b>
+<ul>
+ <li>Inside functions, <code>:=</code> is the norm.</li>
+ <li>Use <code>var x int</code> when you want the zero value: it signals "intentionally zero".</li>
+ <li>Use <code>var x byte = 20</code> when an untyped literal's default type (int) is wrong. Don't write <code>x := byte(20)</code>.</li>
+ <li>At package level you can only use <code>var</code>. Avoid mutable package-level variables: they make data flow hard to follow.</li>
+ <li>Prefer separate <code>var</code>s or <code>:=</code> over the "reuse with :=" trick when it's unclear which variables are new. That trick is how shadowing bugs start (ch. 4).</li>
+</ul></div>
+
+<h3>Using const</h3>
+<ul>
+ <li><code>const</code> names a value computed <b>at compile time</b>: numeric literals, <code>true</code>/<code>false</code>, strings, runes, the results of <code>len</code>/<code>cap</code>/<code>real</code>/<code>imag</code>/<code>complex</code> applied to constants, and operator expressions on those.</li>
+ <li>No constant arrays, slices, maps or structs, and no way to make a variable immutable. Go's answer is not to mutate things you shouldn't, and to keep scope small.</li>
+</ul>
+
+<h3>Typed and untyped constants</h3>
+<script type="text/x-go">const x = 10          // untyped: usable as int, float64, byte...
+var y int = x
+var z float64 = x
+var d byte = x
+const typedX int = 10 // typed: only assignable to int</script>
+<p>Leave constants untyped unless you need to enforce a type (for example enumerations of a custom type, ch. 7).</p>
+
+<h3>Unused variables</h3>
+<p>An unused <b>local</b> variable is a compile error. Every declared local must be read at least once. The compiler doesn't check that every <i>assignment</i> is read (<code>x = 30</code> then never reading it compiles). Linters like staticcheck catch that. Unused constants and package-level vars are allowed.</p>
+
+<h3>Naming variables and constants</h3>
+<ul>
+ <li><code>camelCase</code> / <code>PascalCase</code>, never snake_case. Capitalized names are exported from the package (ch. 10). Constants are not ALL_CAPS.</li>
+ <li><b>Name length should track scope</b>: <code>i</code>, <code>k</code>, <code>v</code> in tiny loops; descriptive names for package-level things. Short names also push you to write short blocks.</li>
+ <li>The type usually isn't in the name (<code>names</code> not <code>namesSlice</code>). Unicode letters are legal but bad style.</li>
+</ul>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Declare <code>i := 20</code>, assign it to a float variable <code>f</code>, print both.</li>
+ <li>Declare one constant <code>value</code> usable as both an int and a float64. Assign it to each and print.</li>
+ <li>Make <code>b byte</code>, <code>smallI int32</code>, <code>bigI uint64</code> at their max values, add 1 to each, print. Explain the output.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="2" id="done2"> I've finished chapter 2</label>
+</section>
+
+<!-- ============ CH 3 ============ -->
+<section class="ch" id="ch3" data-ch="3">
+<div class="ch-h"><span class="ch-num">CH 03</span><span class="eyebrow">Book pp. 37–66</span></div>
+<h2>Composite types</h2>
+<p class="thesis">Slices and maps are the workhorses. Understand the slice header (pointer, length, capacity) and most of Go's memory behavior follows.</p>
+
+<h3>Arrays: too rigid to use directly</h3>
+<script type="text/x-go">var x [3]int                   // [0 0 0]
+x := [3]int{10, 20, 30}
+x := [12]int{1, 5: 4, 6, 10: 100} // sparse: [1 0 0 0 0 4 6 0 0 0 100 0]
+x := [...]int{10, 20, 30}      // length from the literal
+var grid [2][3]int             // arrays of arrays</script>
+<ul>
+ <li>Arrays are compared with <code>==</code>. Out-of-range constant indexes are compile errors; variable indexes panic at runtime.</li>
+ <li><b>The size is part of the type</b>: <code>[3]int</code> and <code>[4]int</code> are different types. You can't size an array with a variable, can't convert between sizes, and can't write one function for any length. That's why arrays mainly exist as the backing store for slices, and are used directly only when the length is fixed and known (e.g. hash digests).</li>
+</ul>
+
+<h3>Slices</h3>
+<script type="text/x-go">var x = []int{10, 20, 30}      // no size in the brackets
+var y []int                    // nil slice: len 0, == nil is true
+z := []int{}                   // empty, non-nil slice
+fmt.Println(slices.Equal(x, x)) // slices aren't comparable with == (only with nil)</script>
+<ul>
+ <li><code>len(s)</code> works on arrays, slices, strings, maps, channels. <code>len(nil slice)</code> is 0.</li>
+ <li><code>append</code> grows a slice and <b>returns</b> the result. You must assign it: <code>x = append(x, 4, 5)</code>; append another slice with <code>x = append(x, y...)</code>. Forgetting the assignment is a compile error, because Go is call-by-value (ch. 5).</li>
+ <li>Compare slices with <code>slices.Equal</code> / <code>slices.EqualFunc</code> (Go 1.21). <code>reflect.DeepEqual</code> is the old way.</li>
+</ul>
+
+<h3>Capacity</h3>
+<p>Each slice has a <b>capacity</b>: how many slots the backing array has. When <code>append</code> exceeds capacity, the runtime allocates a bigger array, copies the elements and returns a slice pointing at the new array. Growth doubles small slices and grows larger ones (above 256 elements) by about 1.25× plus a constant.</p>
+<div class="ex" data-ex="sliceAppend"></div>
+
+<h3>make, emptying a slice</h3>
+<script type="text/x-go">x := make([]int, 5)        // len 5, cap 5: [0 0 0 0 0]
+x = append(x, 10)          // [0 0 0 0 0 10]  ← classic beginner bug
+y := make([]int, 0, 10)    // len 0, cap 10: append-friendly
+clear(x)                   // Go 1.21: sets every element to its zero value; len unchanged</script>
+
+<h3>Declaring your slice: which style?</h3>
+<ol>
+ <li>Might stay empty? <code>var data []int</code> (nil, zero allocation). JSON encodes a nil slice as <code>null</code> and an empty one as <code>[]</code>.</li>
+ <li>Known starting values? Use a literal.</li>
+ <li>Know the final size? <code>make([]T, n)</code> then index-assign. Know roughly how many? <code>make([]T, 0, n)</code> then append. The book's guideline is to prefer zero length plus append: a wrong length leaves zeros at the front or panics.</li>
+</ol>
+
+<h3>Slicing slices</h3>
+<p><code>s[start:end]</code> includes start and excludes end. Defaults are 0 and <code>len(s)</code>. <b>A subslice shares the backing array</b>: writes through one are visible through the other. That gets dangerous when you append.</p>
+<div class="ex" data-ex="sliceShare"></div>
+<div class="call rule"><b class="t">Rule</b>Never append to a subslice unless you used a full slice expression <code>s[a:b:b]</code> (third number = capacity limit), or you're certain nobody else uses the parent. Otherwise treat subslices as read-only, or copy them.</div>
+
+<h3>copy</h3>
+<script type="text/x-go">x := []int{1, 2, 3, 4}
+y := make([]int, 2)
+n := copy(y, x)          // copies min(len(y), len(x)) = 2 → y=[1 2], n=2
+copy(y, x[2:])           // copy from the middle
+copy(x[:3], x[1:])       // overlapping is fine: x=[2 3 4 4]
+d := [4]int{5, 6, 7, 8}
+copy(y, d[:])            // arrays via a slice of them</script>
+
+<h3>Converting arrays ↔ slices</h3>
+<ul>
+ <li>Array → slice: <code>xs := arr[:]</code>. <b>Shares memory</b> with the array.</li>
+ <li>Slice → array: <code>arr := [4]int(s)</code> <b>copies</b> (Go 1.20). <code>[4]int(s[:2])</code> panics at runtime if the slice is too short. Converting to an array <i>pointer</i>, <code>(*[4]int)(s)</code>, shares memory (Go 1.17).</li>
+</ul>
+
+<h3>Strings, runes and bytes</h3>
+<p>A string is a read-only sequence of <b>bytes</b>, usually UTF-8. Indexing and <code>len</code> work on bytes, not characters. UTF-8 stores ASCII in 1 byte and other code points in 2 to 4.</p>
+<div class="ex" data-ex="strings"></div>
+<ul>
+ <li><code>s[i]</code> gives a <code>byte</code>, <code>s[a:b]</code> slices by byte offsets (it can cut a character in half).</li>
+ <li><code>[]rune(s)</code> and <code>[]byte(s)</code> copy the data. Converting back with <code>string(r)</code> works for rune/byte slices.</li>
+ <li><b>Trap:</b> <code>string(65)</code> is <code>"A"</code>, not <code>"65"</code>. Use <code>strconv.Itoa</code>. <code>go vet</code> flags int→string conversions.</li>
+ <li>Use <code>strings</code>, <code>unicode/utf8</code> (e.g. <code>utf8.RuneCountInString</code>) and <code>for-range</code> (which decodes runes) instead of indexing.</li>
+</ul>
+
+<h3>Maps</h3>
+<script type="text/x-go">var nilMap map[string]int          // nil: reads give zero values, WRITES PANIC
+totalWins := map[string]int{}       // empty, writable
+teams := map[string][]string{
+    "Orcas": {"Fred", "Ralph"},     // trailing comma required on multi-line literals
+}
+ages := make(map[int][]string, 10)  // size hint, len still 0</script>
+<ul>
+ <li>Maps grow automatically. <code>len(m)</code> is the number of key/value pairs. A map's zero value is <code>nil</code>. Maps aren't comparable with <code>==</code>; use <code>maps.Equal</code> / <code>maps.EqualFunc</code> (1.21).</li>
+ <li>Keys must be comparable types, so no slices, maps or functions as keys.</li>
+ <li><b>Iteration order is randomized</b> on purpose, so code can't depend on it. (<code>fmt</code> prints maps with keys sorted.)</li>
+ <li>A missing key returns the zero value, so <code>m[k]++</code> just works for counters.</li>
+</ul>
+<script type="text/x-go">v, ok := m["hello"]   // comma ok idiom: ok is false if the key is absent
+delete(m, "hello")    // no-op if missing or if m is nil
+clear(m)              // Go 1.21: removes all entries, len becomes 0
+
+// Sets: Go has none built in
+set := map[int]bool{}           // simplest: if set[5] { ... }
+set2 := map[int]struct{}{}      // zero bytes per value, but needs comma ok to check
+set2[5] = struct{}{}
+if _, ok := set2[5]; ok { /* present */ }</script>
+
+<h3>Structs</h3>
+<script type="text/x-go">type person struct {
+    name string
+    age  int
+    pet  string
+}
+var fred person                       // zero value: every field zeroed
+julia := person{"Julia", 40, "cat"}  // positional: every field, in order (brittle)
+beth := person{age: 30, name: "Beth"} // named: any order, omitted = zero (preferred)
+beth.name = "Bethany"                 // dot notation
+
+var pet struct {                      // anonymous struct: one-off type
+    name string
+    kind string
+}
+pet.name = "bob"</script>
+<ul>
+ <li>Anonymous structs show up for JSON marshaling/unmarshaling and for table-driven tests.</li>
+ <li>A struct is comparable if all of its fields are comparable. There's no operator overloading, so you can't redefine <code>==</code>.</li>
+ <li>You can <b>convert</b> between two struct types only if they have the same field names, order and types. An anonymous struct with the same fields can be assigned or compared without a conversion.</li>
+</ul>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Make <code>greetings := []string{"Hello","Hola","नमस्कार","こんにちは","Привіт"}</code>. Build subslices of the first two, the 2nd–4th, and the 4th–5th. Print all four.</li>
+ <li>With <code>message := "Hi 👩 and 👨"</code>, print the fourth <i>rune</i> as a character.</li>
+ <li>Define an <code>Employee</code> struct (firstName, lastName, id). Create three instances: positional literal, named literal, and <code>var</code> plus dot assignment.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="3" id="done3"> I've finished chapter 3</label>
+</section>
+
+<!-- ============ CH 4 ============ -->
+<section class="ch" id="ch4" data-ch="4">
+<div class="ch-h"><span class="ch-num">CH 04</span><span class="eyebrow">Book pp. 67–92</span></div>
+<h2>Blocks, shadows and control structures</h2>
+<p class="thesis">Few constructs, each with one job: <code>if</code>, one <code>for</code> in four shapes, <code>switch</code>, and a fenced-in <code>goto</code>. The main trap is shadowing.</p>
+
+<h3>Blocks</h3>
+<p>Each place a declaration can live is a block: the <b>universe</b> block (built-ins like <code>int</code>, <code>true</code>, <code>len</code>, <code>nil</code>), the <b>package</b> block, the <b>file</b> block (imports), the function block, and every <code>{}</code> or <code>if</code>/<code>for</code>/<code>switch</code> clause inside it.</p>
+
+<h3>Shadowing variables</h3>
+<script type="text/x-go">x := 10
+if x > 5 {
+    fmt.Println(x)   // 10
+    x := 5           // NEW x shadows the outer one in this block
+    fmt.Println(x)   // 5
+}
+fmt.Println(x)       // 10: the outer x was never changed
+
+x, err := f()        // easy to shadow accidentally with := in an inner block
+fmt := "oops"        // shadowing a package name: fmt.Println now fails to compile</script>
+<div class="call trap"><b class="t">Trap</b>Universe-block names aren't keywords. <code>true := 10</code> and <code>int := "x"</code> compile, so never redefine them. Shadowing is legal and silent. Watch every <code>:=</code> inside a nested block, and use a linter (<code>shadow</code> via <code>go vet -vettool</code>, or golangci-lint) to catch it.</div>
+
+<h3>if</h3>
+<script type="text/x-go">if n := rand.Intn(10); n == 0 {   // n scoped to the if/else chain only
+    fmt.Println("too low")
+} else if n > 5 {
+    fmt.Println("too big:", n)
+} else {
+    fmt.Println("good:", n)
+}
+// n is undefined here</script>
+<p>No parentheses around the condition. Braces are mandatory. The optional init statement keeps a variable scoped to where it's needed.</p>
+
+<h3>for, four ways</h3>
+<script type="text/x-go">for i := 0; i < 10; i++ { }        // 1. complete (C-style); any part may be omitted
+for i < 100 { i = i * 2 }          // 2. condition-only ("while")
+for { /* until break/return */ }  // 3. infinite
+for i, v := range evenVals { }     // 4. for-range
+for i := range 10 { }              // Go 1.22: range over an integer → 0..9</script>
+<ul>
+ <li><code>break</code> leaves the loop; <code>continue</code> skips to the next iteration. Use <code>continue</code> to un-nest code (early exits instead of deep <code>if</code>/<code>else</code>).</li>
+ <li><b>Go has no do-while.</b> Write <code>for { body; if !cond { break } }</code>.</li>
+</ul>
+
+<h3>The for-range statement</h3>
+<ul>
+ <li>Works on strings, arrays, slices, maps, channels, integers (1.22) and, from 1.23, iterator functions.</li>
+ <li>Two variables: index/key and value. Skip one with <code>_</code>: <code>for _, v := range s</code>. Keys only: <code>for k := range m</code>.</li>
+ <li><b>Maps:</b> iteration order varies on every run. This is deliberate, to stop code relying on it and to defend against hash-DoS attacks.</li>
+ <li><b>Strings:</b> range walks <i>runes</i>, not bytes. The index is the byte offset where each rune starts, so offsets can skip (see the ch. 3 explainer). Invalid UTF-8 yields <code>0xFFFD</code>.</li>
+ <li><b>The value is a copy.</b> Assigning to <code>v</code> doesn't change the slice. Write <code>s[i] = …</code>.</li>
+</ul>
+<div class="call ver"><b class="t">Go 1.22 change</b>Before 1.22, a <code>for</code> loop reused <b>one</b> variable for every iteration, so closures and goroutines that captured it all saw the final value. Since 1.22 (when your <code>go.mod</code> says <code>go 1.22</code> or later), each iteration gets a fresh variable. The animation in chapter 12 shows the difference.</div>
+
+<h3>Labeling your for statements</h3>
+<script type="text/x-go">outer:
+    for _, sample := range samples {
+        for i, r := range sample {
+            if r == 'l' {
+                continue outer   // jump to the next iteration of the OUTER loop
+            }
+            _ = i
+        }
+    }</script>
+<p>Labels are indented one level less than the surrounding code. Use them rarely, mainly to break or continue outer loops.</p>
+
+<h3>Choosing the right for</h3>
+<p>Use <code>for-range</code> to walk built-in compound types. Use the complete form when you need a range other than first-to-last (start at 1, step by 2, stop early) or are walking indexes of a string by byte. Use condition-only and infinite forms for loops that don't count.</p>
+
+<h3>switch</h3>
+<script type="text/x-go">switch size := len(word); size {       // optional init statement
+case 1, 2, 3, 4:                        // several values per case
+    fmt.Println("short")
+case 5:
+    wordLen := len(word)                // each case is its own block
+    fmt.Println("exactly right", wordLen)
+case 6, 7, 8, 9:                        // empty case = do nothing (NOT fallthrough)
+default:
+    fmt.Println("long")
+}</script>
+<ul>
+ <li><b>No fallthrough by default.</b> The <code>fallthrough</code> keyword exists but almost never belongs in idiomatic code. Restructure instead.</li>
+ <li>Any type comparable with <code>==</code> can be switched on.</li>
+ <li><b>Trap:</b> <code>break</code> inside a switch inside a loop exits the <i>switch</i>. Label the loop and write <code>break loop</code>.</li>
+</ul>
+
+<h3>Blank switches</h3>
+<script type="text/x-go">switch {                    // no value: each case is any boolean expression
+case len(word) < 5:
+    fmt.Println("short")
+case len(word) > 10:
+    fmt.Println("long")
+default:
+    fmt.Println("just right")
+}</script>
+<p><b>if or switch?</b> Use a blank switch when the cases are related comparisons (one variable against ranges). It reads better than an if/else chain. If the cases test unrelated things, keep the if/else.</p>
+
+<h3>goto, yes goto</h3>
+<p>Go's <code>goto</code> can't jump over variable declarations or into a block, which removes most of the classic danger. It's still rare. Legitimate uses are very tangled control flow where it's clearer than flags or duplicated code. The standard library uses it in <code>strconv</code>'s float parsing.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Fill an <code>[]int</code> with 100 random numbers in 0–100 (<code>rand.IntN</code> from <code>math/rand/v2</code>).</li>
+ <li>Loop over it: divisible by 2 and 3 → "Six!", else by 2 → "Two!", else by 3 → "Three!", else "Never mind". Use a blank switch and pay attention to case order.</li>
+ <li>Write <code>for i := 0; i &lt; 10; i++ { total := total + i; fmt.Println(total) }</code> after <code>var total int</code>. What prints at the end, and what is the bug?</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="4" id="done4"> I've finished chapter 4</label>
+</section>
+
+<!-- ============ CH 5 ============ -->
+<section class="ch" id="ch5" data-ch="5">
+<div class="ch-h"><span class="ch-num">CH 05</span><span class="eyebrow">Book pp. 93–117</span></div>
+<h2>Functions</h2>
+<p class="thesis">Functions are values: you can store them, pass them, return them and close over variables. Multiple return values replace exceptions, and <code>defer</code> handles cleanup.</p>
+
+<h3>Declaring and calling</h3>
+<script type="text/x-go">func div(num int, denom int) int {    // or: func div(num, denom int) int
+    if denom == 0 {
+        return 0
+    }
+    return num / denom
+}</script>
+<p>Parameters and return types are explicit. A function with a return type must end with <code>return</code> on every path.</p>
+
+<h3>Simulating named and optional parameters</h3>
+<p>Go has neither. Pass a struct of options: <code>MyFunc(MyFuncOpts{LastName: "Patel", Age: 50})</code>, with omitted fields left as zero values. If you need lots of parameters, the function is probably doing too much.</p>
+
+<h3>Variadic parameters</h3>
+<script type="text/x-go">func addTo(base int, vals ...int) []int {  // vals is a []int; must be the last param
+    out := make([]int, 0, len(vals))
+    for _, v := range vals {
+        out = append(out, base+v)
+    }
+    return out
+}
+addTo(3)                 // vals is empty
+addTo(3, 2, 4, 6)
+a := []int{4, 3}
+addTo(3, a...)           // spread a slice with ...</script>
+
+<h3>Multiple return values</h3>
+<script type="text/x-go">func divAndRemainder(num, denom int) (int, int, error) {
+    if denom == 0 {
+        return 0, 0, errors.New("cannot divide by zero")
+    }
+    return num / denom, num % denom, nil   // no parentheses around the returned values
+}
+result, remainder, err := divAndRemainder(5, 2)
+if err != nil { /* handle */ }</script>
+<ul>
+ <li>By convention <code>error</code> is the <b>last</b> return value.</li>
+ <li><b>They're multiple values, not a tuple.</b> You must assign every one (or use <code>_</code>). You can't store them in one variable, though you can pass them straight into another function's matching parameters.</li>
+ <li>You may ignore all results implicitly (<code>fmt.Println</code> returns two values nobody reads). Ignoring some needs <code>_</code>.</li>
+</ul>
+
+<h3>Named return values</h3>
+<script type="text/x-go">func divAndRemainder(num, denom int) (result int, remainder int, err error) {
+    if denom == 0 {
+        err = errors.New("cannot divide by zero")
+        return result, remainder, err
+    }
+    result, remainder = num/denom, num%denom
+    return result, remainder, err
+}</script>
+<ul>
+ <li>Named results are pre-declared variables initialized to their zero values. They can be shadowed, and you can still return different values than the names hold, which is confusing.</li>
+ <li>Their real use: <code>defer</code> can read and modify them (see below).</li>
+</ul>
+<div class="call trap"><b class="t">Blank returns: never use these</b>With named results, a bare <code>return</code> returns whatever the names currently hold. It's legal, but the reader has to trace every assignment to know what comes back. Always write the values out.</div>
+
+<h3>Functions are values</h3>
+<script type="text/x-go">type opFuncType func(int, int) int   // function type declaration
+
+var opMap = map[string]opFuncType{
+    "+": add, "-": sub, "*": mul, "/": div,
+}
+opFunc, ok := opMap[op]
+if !ok { return fmt.Errorf("unsupported operator: %s", op) }
+result := opFunc(p1, p2)</script>
+<p>A function's type is its <b>signature</b> (parameter and return types). The zero value of a function variable is <code>nil</code>, and calling a nil function panics. Declared function types document intent and can carry methods (see <code>http.HandlerFunc</code> in ch. 7).</p>
+
+<h3>Anonymous functions &amp; closures</h3>
+<script type="text/x-go">f := func(j int) { fmt.Println("inner", j) }  // assign an anonymous function
+func(j int) { fmt.Println(j) }(5)            // or call it immediately (useful with defer/go)
+
+var add = func(i, j int) int { return i + j } // package-level: possible, but avoid (mutable!)
+
+func main() {
+    a := 20
+    f := func() {
+        fmt.Println(a)  // closures capture variables, not copies of values
+        a = 30          // this modifies main's a
+    }
+    f()
+    fmt.Println(a)      // 30
+}</script>
+<p>A <b>closure</b> is a function declared inside another function that refers to the outer function's variables. Closures limit scope (a helper used only inside one function) and power <code>defer</code>, goroutines and callbacks.</p>
+<div class="ex" data-ex="closure"></div>
+
+<h3>Passing functions as parameters</h3>
+<script type="text/x-go">sort.Slice(people, func(i, j int) bool {
+    return people[i].Age < people[j].Age   // the closure captures 'people'
+})
+// modern: slices.SortFunc(people, func(a, b Person) int { return cmp.Compare(a.Age, b.Age) })</script>
+
+<h3>Returning functions from functions</h3>
+<script type="text/x-go">func makeMult(base int) func(int) int {
+    return func(factor int) int { return base * factor }
+}
+twoBase := makeMult(2)
+fmt.Println(twoBase(3))   // 6</script>
+<p>Returning functions is how middleware (ch. 13), resource cleanup and sort helpers are built.</p>
+
+<h3>defer</h3>
+<script type="text/x-go">f, err := os.Open(name)
+if err != nil { return err }
+defer f.Close()          // runs when the surrounding function exits, however it exits</script>
+<ul>
+ <li>Deferred calls run <b>LIFO</b> (last deferred runs first) after the function's <code>return</code> statement sets the results.</li>
+ <li><b>Arguments are evaluated immediately</b>, when the <code>defer</code> line runs. Only the call is delayed.</li>
+ <li>A deferred closure can read and modify <b>named return values</b>. That's how a single defer commits or rolls back a transaction based on <code>err</code>.</li>
+ <li>The return values of a deferred function are discarded.</li>
+ <li><b>Pattern:</b> a resource-allocating helper returns a cleanup closure: <code>f, closer, err := getFile(name); defer closer()</code>. Because Go forbids unused variables, the caller can't silently forget to clean up.</li>
+</ul>
+<div class="ex" data-ex="defer"></div>
+<script type="text/x-go">func DoSomeInserts(ctx context.Context, db *sql.DB, v1, v2 string) (err error) {
+    tx, err := db.BeginTx(ctx, nil)
+    if err != nil { return err }
+    defer func() {
+        if err == nil {
+            err = tx.Commit()      // modifies the named return
+        }
+        if err != nil {
+            tx.Rollback()
+        }
+    }()
+    _, err = tx.ExecContext(ctx, "INSERT INTO FOO (val) values $1", v1)
+    if err != nil { return err }
+    // ...
+    return nil
+}</script>
+<div class="call trap"><b class="t">Trap</b>Check the error <i>before</i> deferring the close: <code>f</code> is nil when <code>Open</code> fails. And a <code>defer</code> inside a loop doesn't run until the <i>function</i> returns, not at the end of each iteration. Move the loop body into its own function.</div>
+
+<h3>Go is call by value</h3>
+<p>Every argument is <b>copied</b>: ints, strings, structs and arrays alike. A function that changes a struct parameter changes its own copy. Maps and slices <i>seem</i> different because the value being copied contains a pointer. Changes to map entries are visible to the caller; for slices, changing elements is visible but appending isn't. Chapter 6 animates exactly why.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Make a calculator whose ops return <code>(int, error)</code>; return <code>errors.New("division by zero")</code> from div.</li>
+ <li>Write <code>fileLen(name string) (int, error)</code> that returns a file's byte count and uses <code>defer</code> to close it.</li>
+ <li>Write <code>prefixer(p string) func(string) string</code> so that <code>prefixer("Hello")("Bob")</code> returns "Hello Bob".</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="5" id="done5"> I've finished chapter 5</label>
+</section>
+</div>
+<div class="col">
+<!-- ============ CH 6 ============ -->
+<section class="ch" id="ch6" data-ch="6">
+<div class="ch-h"><span class="ch-num">CH 06</span><span class="eyebrow">Book pp. 119–141</span></div>
+<h2>Pointers</h2>
+<p class="thesis">Pointers in Go are simple (no pointer arithmetic). The real lessons are when to use them: rarely, and to signal mutation. Knowing stack vs heap also shows you how to make Go fast.</p>
+
+<h3>A quick pointer primer</h3>
+<script type="text/x-go">x := 10
+p := &x          // & = address-of. p is a *int
+fmt.Println(*p)  // * = dereference → 10
+*p = 20          // writes x
+var q *int       // zero value nil
+fmt.Println(*q)  // PANIC: nil pointer dereference
+
+y := new(int)    // allocates a zeroed int, returns *int (rare)
+s := &Foo{}      // & on a composite literal is fine (common)
+// &10 or &"hi" is illegal: no address for literals/constants. Use a helper:
+func makePointer[T any](t T) *T { return &t }</script>
+<p>A pointer is a variable holding a memory address. Every pointer is the same size regardless of what it points to.</p>
+
+<h3>Don't fear the pointers</h3>
+<p>In Java, Python and JavaScript, objects are <i>always</i> passed by pointer behind the scenes. Go makes you choose. The choice works as documentation: a value parameter promises the function won't modify your data.</p>
+
+<h3>Pointers indicate mutable parameters</h3>
+<ul>
+ <li>Passing a pointer says "this function may modify this". Passing a value says it won't.</li>
+ <li>Passing a nil pointer can't make the caller's variable non-nil. You can only modify what a pointer points to, and nil points to nothing.</li>
+ <li><b>Reassigning a pointer parameter</b> (<code>p = &amp;other</code>) does nothing for the caller, because the pointer itself was copied. To change the caller's value, dereference: <code>*p = newValue</code>.</li>
+</ul>
+
+<h3>Pointers are a last resort</h3>
+<script type="text/x-go">// Don't: populate through a pointer
+func MakeFoo(f *Foo) error { f.Field1 = "val"; return nil }
+// Do: return a value
+func MakeFoo() (Foo, error) { return Foo{Field1: "val"}, nil }</script>
+<p>Exception: when the function needs an interface it can't know the type of, as in <code>json.Unmarshal(data, &amp;f)</code>. That API also lets callers reuse a buffer and avoid allocations.</p>
+
+<h3>Pointer passing performance</h3>
+<p>Passing a pointer costs about 1 ns no matter the size. Passing a value costs more as it grows, but for values under roughly a megabyte, <b>returning a value is often faster</b> than returning a pointer, because a value can stay on the stack and a pointer usually forces a heap allocation. Use pointers for very large structs, or when you must mutate.</p>
+
+<h3>The zero value versus no value</h3>
+<p>A nil pointer can mean "not set", distinct from "set to zero". JSON with optional fields uses this (<code>*int</code>). For a local variable or a return value, prefer the comma-ok pattern: return a value plus a bool.</p>
+
+<h3>The difference between maps and slices</h3>
+<p>A <b>map</b> is implemented as a pointer to a runtime struct, so every change a function makes to a map is visible to the caller. That's why the book says to <b>avoid maps for inputs and return values in public APIs</b>: they don't document their keys, and anything can mutate them. Use structs.</p>
+<p>A <b>slice</b> is a small struct of three fields, <code>{pointer, len, cap}</code>, copied on every call:</p>
+<div class="ex" data-ex="callByValue"></div>
+<div class="call rule"><b class="t">Rule</b>By default, assume a slice isn't modified by the function you pass it to. If your function modifies the slice's contents, document it. If it changes the length, return the new slice.</div>
+
+<h3>Slices as buffers</h3>
+<script type="text/x-go">file, err := os.Open(fileName)
+if err != nil { return err }
+defer file.Close()
+data := make([]byte, 100)           // ONE buffer, reused every iteration
+for {
+    count, err := file.Read(data)   // io.Reader: fills up to len(data) bytes
+    process(data[:count])
+    if err != nil {
+        if errors.Is(err, io.EOF) { return nil }
+        return err
+    }
+}</script>
+<p>Reusing a buffer avoids allocating per read. That's why <code>io.Reader</code> takes a slice instead of returning one.</p>
+
+<h3>Reducing the garbage collector's workload</h3>
+<ul>
+ <li><b>Stack:</b> each goroutine has its own, starting small and growing as needed. Allocation is a pointer bump and free when the function returns. Values go there when the compiler knows their size and proves they don't outlive the function.</li>
+ <li><b>Heap:</b> managed by the garbage collector. Anything that <b>escapes</b> lands here: returned pointers, values stored in interfaces, values captured by goroutines. <code>go build -gcflags="-m"</code> prints the compiler's escape decisions.</li>
+ <li>Garbage is heap memory no pointer reaches any more. The GC aims for low latency, under about 500 µs per cycle, rather than peak throughput.</li>
+ <li><b>Mechanical sympathy:</b> a slice of structs is laid out contiguously and is fast to scan. A slice of pointers scatters values across the heap, causing cache misses and more GC work. Go lets you pick the layout, so pick fewer pointers and fewer allocations.</li>
+</ul>
+<div class="ex" data-ex="escape"></div>
+
+<h3>Tuning the garbage collector</h3>
+<ul>
+ <li><code>GOGC</code> (default 100): a collection starts when the heap has grown by that percent since the last one. Higher means less frequent GC and more memory; <code>off</code> disables it.</li>
+ <li><code>GOMEMLIMIT</code> (Go 1.19): a soft cap on total memory, like <code>GOMEMLIMIT=3GiB</code>. Combining <code>GOGC=off</code> with a limit avoids GC until near the cap, but watch for thrashing near the limit.</li>
+ <li><code>GODEBUG=gctrace=1</code> prints a line per collection.</li>
+</ul>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Write <code>MakePerson</code> (returns <code>Person</code>) and <code>MakePersonPointer</code> (returns <code>*Person</code>). Build with <code>-gcflags="-m"</code>. What escapes?</li>
+ <li>Write <code>UpdateSlice([]string, string)</code> that sets the last element, and <code>GrowSlice</code> that appends. Print the slice in main before and after each call, and explain the difference.</li>
+ <li>Build a <code>[]Person</code> with 10,000,000 entries. Time it with different <code>GOGC</code> values and <code>GODEBUG=gctrace=1</code>, then again with capacity preallocated.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="6" id="done6"> I've finished chapter 6</label>
+</section>
+
+<!-- ============ CH 7 ============ -->
+<section class="ch" id="ch7" data-ch="7">
+<div class="ch-h"><span class="ch-num">CH 07</span><span class="eyebrow">Book pp. 143–179</span></div>
+<h2>Types, methods and interfaces</h2>
+<p class="thesis">Go replaces classes with types plus methods, inheritance with embedding, and declared interfaces with implicit ones. Accept interfaces, return structs.</p>
+
+<h3>Types in Go</h3>
+<script type="text/x-go">type Person struct { FirstName, LastName string; Age int }
+type Score int                          // any type can be the underlying type
+type Converter func(string) Score
+type TeamScores map[string]Score</script>
+<p>Types can be declared at any block level, and their scope follows the block. An <b>abstract</b> type (interface) says <i>what</i>; a <b>concrete</b> type says what <i>and how</i>.</p>
+
+<h3>Methods</h3>
+<script type="text/x-go">func (p Person) String() string {      // receiver: short name, not "this"/"self"
+    return fmt.Sprintf("%s %s, age %d", p.FirstName, p.LastName, p.Age)
+}</script>
+<ul>
+ <li>Methods must be declared in the <b>same package</b> as the type (you can't add methods to <code>int</code> or a type from another package). Put them in any file of that package, ideally next to the type.</li>
+ <li>No overloading: one name per method per type.</li>
+</ul>
+
+<h3>Pointer receivers and value receivers</h3>
+<ul>
+ <li>Use a <b>pointer receiver</b> if the method modifies the receiver, or must handle a nil receiver.</li>
+ <li>Use a value receiver otherwise. Common practice: if <i>any</i> method needs a pointer receiver, make them all pointer receivers for consistency.</li>
+ <li>Go auto-adjusts calls on addressable values: <code>c.Increment()</code> on a value variable becomes <code>(&amp;c).Increment()</code>, and a value-receiver method called on a pointer becomes <code>(*p).String()</code>.</li>
+ <li><b>Method sets:</b> a pointer type <code>*T</code> has both value- and pointer-receiver methods. The value type <code>T</code> only has value-receiver methods. This matters for which type satisfies an interface.</li>
+ <li>Don't write getters and setters for structs. Access fields directly; reserve methods for business logic.</li>
+</ul>
+<div class="call trap"><b class="t">Trap</b>Passing a struct by value to a function, then calling a pointer method on the copy, updates only the copy. The caller won't see the change.</div>
+
+<h3>Code your methods for nil instances</h3>
+<script type="text/x-go">type IntTree struct { val int; left, right *IntTree }
+func (it *IntTree) Insert(val int) *IntTree {
+    if it == nil { return &IntTree{val: val} }   // nil receiver is legal with pointer receivers
+    if val < it.val { it.left = it.left.Insert(val) } else if val > it.val { it.right = it.right.Insert(val) }
+    return it
+}
+func (it *IntTree) Contains(val int) bool {
+    switch {
+    case it == nil: return false
+    case val < it.val: return it.left.Contains(val)
+    case val > it.val: return it.right.Contains(val)
+    default: return true
+    }
+}</script>
+<p>A value-receiver method on a nil pointer panics. A pointer receiver can't make the caller's nil non-nil, so <code>Insert</code> returns the tree.</p>
+
+<h3>Methods are functions too</h3>
+<script type="text/x-go">myAdder := Adder{start: 10}
+f1 := myAdder.AddTo        // method VALUE: bound to myAdder, type func(int) int
+f1(10)                     // 20
+f2 := Adder.AddTo          // method EXPRESSION: receiver becomes 1st param, func(Adder, int) int
+f2(myAdder, 15)            // 25</script>
+<p>Method values are how you inject behavior into a struct when wiring dependencies.</p>
+
+<h3>Functions versus methods</h3>
+<p>If the logic depends on values configured at startup or changed while the program runs, store them in a struct and make the logic a method. If it depends only on its inputs, make it a function. Package-level state is a code smell.</p>
+
+<h3>Type declarations aren't inheritance</h3>
+<script type="text/x-go">type Score int
+type HighScore Score          // same underlying type, but NO methods of Score carry over
+var s Score = 100
+var hs HighScore = 200
+// hs = s              // compile error: different types
+hs = HighScore(s)      // explicit conversion
+var x int = 50
+hs = HighScore(x) + 5  // untyped constants mix freely; operators of the underlying type work</script>
+
+<h3>Types are executable documentation</h3>
+<p>A named type such as <code>Percentage</code> or <code>UserID</code> tells the reader what a value means, and the compiler stops you mixing it up with other ints.</p>
+
+<h3>iota is for enumerations, sometimes</h3>
+<script type="text/x-go">type MailCategory int
+const (
+    Uncategorized MailCategory = iota  // 0
+    Personal                           // 1  (type and expression repeat implicitly)
+    Spam                               // 2
+    Social                             // 3
+)
+const (
+    _  = iota            // skip 0, or make 0 an explicit "invalid" value
+    KB = 1 << (10 * iota)
+    MB
+)</script>
+<ul>
+ <li><code>iota</code> resets to 0 in each <code>const</code> block and increments per line.</li>
+ <li>Use it only when the <b>numeric values don't matter</b>, i.e. for internal comparisons. If a value is stored, sent over the network, or defined by a spec, write it out explicitly, because inserting a constant shifts every value after it.</li>
+ <li>Go has no real enums: nothing stops <code>MailCategory(42)</code>.</li>
+</ul>
+
+<h3>Use embedding for composition</h3>
+<script type="text/x-go">type Employee struct { Name string; ID string }
+func (e Employee) Description() string { return fmt.Sprintf("%s (%s)", e.Name, e.ID) }
+
+type Manager struct {
+    Employee                 // embedded field: type with no name
+    Reports []Employee
+}
+m := Manager{Employee: Employee{"Bob Bobson", "12345"}}
+fmt.Println(m.ID)            // promoted field
+fmt.Println(m.Description()) // promoted method</script>
+<ul>
+ <li>Any type can be embedded. If the outer struct has a field or method with the same name, it shadows the embedded one; reach the inner one explicitly: <code>m.Employee.Name</code>.</li>
+</ul>
+
+<h3>Embedding is not inheritance</h3>
+<ul>
+ <li>You can't assign a <code>Manager</code> to an <code>Employee</code> variable. Use <code>m.Employee</code>.</li>
+ <li><b>No dynamic dispatch:</b> when a method of the embedded type calls another of its methods, it calls the <i>embedded</i> type's version, even if the outer type "overrides" it.</li>
+ <li>The embedded type's methods <i>are</i> in the outer type's method set, so the outer type can satisfy interfaces through them.</li>
+</ul>
+<div class="ex" data-ex="embedding"></div>
+
+<h3>A quick lesson on interfaces</h3>
+<script type="text/x-go">type Stringer interface {
+    String() string
+}</script>
+<p>An interface is a method set. Naming convention: <code>-er</code> (<code>io.Reader</code>, <code>io.Closer</code>, <code>json.Marshaler</code>, <code>http.Handler</code>). Interfaces can be declared in any block.</p>
+
+<h3>Interfaces are type-safe duck typing</h3>
+<p>A concrete type satisfies an interface <b>implicitly</b>, just by having the methods. There's no <code>implements</code> keyword. <b>The caller declares the interface it needs</b>, so the producer doesn't have to know about it. That gives you decoupling (like Python's duck typing) with compile-time checks (like Java). Define small interfaces where they're used.</p>
+<script type="text/x-go">type LogicProvider struct{}
+func (lp LogicProvider) Process(data string) string { return "processed: " + data }
+
+type Logic interface { Process(data string) string }   // declared by the CONSUMER
+type Client struct { L Logic }
+func (c Client) Program() { c.L.Process("data") }
+
+c := Client{L: LogicProvider{}}  // LogicProvider never mentions Logic</script>
+
+<h3>Embedding and interfaces</h3>
+<script type="text/x-go">type ReadCloser interface { Reader; Closer }   // interfaces embed interfaces</script>
+
+<h3>Accept interfaces, return structs</h3>
+<ul>
+ <li>Parameters as interfaces make functions flexible and testable.</li>
+ <li>Return concrete types, so you can add methods later without breaking callers. Adding a method to a returned <i>interface</i> breaks every implementation.</li>
+ <li>Exceptions: <code>error</code>, which is always an interface, and factories that deliberately return different implementations.</li>
+ <li>Cost: passing a value through an interface often heap-allocates. Measure before worrying.</li>
+</ul>
+
+<h3>Interfaces and nil</h3>
+<p>An interface value is a pair: <b>(dynamic type, dynamic value)</b>. It equals <code>nil</code> only when <b>both</b> are nil.</p>
+<div class="ex" data-ex="ifaceNil"></div>
+<p>A non-nil interface holding a nil pointer still lets you call methods, which panic if they dereference. To check what's inside, you need reflection (ch. 16).</p>
+
+<h3>Interfaces are comparable</h3>
+<p><code>==</code> on two interfaces compares the types and then the values. If the dynamic type isn't comparable (a slice or map inside the interface), the comparison <b>panics at runtime</b>. The same is true when interfaces are map keys.</p>
+
+<h3>The empty interface says nothing</h3>
+<p><code>interface{}</code>, aliased <code>any</code> (1.18), is satisfied by every type. Use it for truly unknown data, such as decoding arbitrary JSON into <code>map[string]any</code>. Avoid it otherwise: you give up type safety. Generics (ch. 8) replace most of the old uses.</p>
+
+<h3>Type assertions and type switches</h3>
+<script type="text/x-go">var i any = MyInt(20)
+i2 := i.(MyInt)             // assertion: panics if wrong type
+i3, ok := i.(string)        // comma ok: never panics; ok=false, i3=""
+switch j := i.(type) {      // type switch: j has each case's type
+case nil:
+    // i is nil
+case int, string:
+    // multiple types → j stays 'any'
+case MyInt:
+    fmt.Println(j + 1)
+case io.Reader:             // cases can be interfaces
+default:
+}</script>
+<p>An assertion checks the <i>exact</i> dynamic type (not the underlying type) and happens at runtime. A conversion changes a type at compile time.</p>
+
+<h3>Use type assertions and switches sparingly</h3>
+<ul>
+ <li>Legit use: <b>check for an optional interface</b>, as <code>io.Copy</code> does when it looks for <code>io.WriterTo</code>/<code>io.ReaderFrom</code> to go faster.</li>
+ <li>Weakness: a wrapper (e.g. a decorator around a Reader) hides the optional interfaces of what it wraps. Errors have the same issue, which is why <code>errors.Is</code>/<code>As</code> walk the wrap chain (ch. 9).</li>
+ <li>A type switch over a closed set of your own types is fine. Add a <code>default</code> that panics or errors, to catch new types you forgot.</li>
+</ul>
+
+<h3>Function types are a bridge to interfaces</h3>
+<script type="text/x-go">type Handler interface { ServeHTTP(http.ResponseWriter, *http.Request) }
+type HandlerFunc func(http.ResponseWriter, *http.Request)
+func (f HandlerFunc) ServeHTTP(w http.ResponseWriter, r *http.Request) { f(w, r) }
+// Now any func with the right signature becomes a Handler: http.HandlerFunc(myFunc)</script>
+<p>Use a function type for a single-method dependency when the implementation is a simple function. Use an interface when the dependency may have state or several methods.</p>
+
+<h3>Implicit interfaces make dependency injection easier</h3>
+<script type="text/x-go">type Logger interface { Log(message string) }
+type LoggerAdapter func(message string)
+func (lg LoggerAdapter) Log(message string) { lg(message) }
+
+type DataStore interface { UserNameForID(userID string) (string, bool) }
+
+type SimpleLogic struct { l Logger; ds DataStore }   // depends only on interfaces
+func NewSimpleLogic(l Logger, ds DataStore) SimpleLogic { return SimpleLogic{l: l, ds: ds} }
+
+// main wires the concrete pieces together:
+l := LoggerAdapter(LogOutput)
+ds := NewSimpleDataStore()
+logic := NewSimpleLogic(l, ds)
+c := NewController(l, logic)
+http.HandleFunc("/hello", c.SayHello)</script>
+<p>Each layer declares the small interface it needs, concrete types satisfy them implicitly, and only <code>main</code> knows about everything. Tests swap in stubs (ch. 15).</p>
+
+<h3>Wire</h3>
+<p>Google's <b>Wire</b> generates the wiring code in <code>main</code> from your constructors, at compile time with no reflection. Use it when manual wiring gets tedious.</p>
+
+<h3>Go isn't particularly object-oriented (and that's great)</h3>
+<p>Go has no inheritance and no classes, and composition beats hierarchy. It's best described as a practical language: procedural, with method sets, implicit interfaces and closures.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Define <code>Team</code> (name, players) and <code>League</code> (Teams, <code>Wins map[string]int</code>).</li>
+ <li>Add <code>MatchResult(team1 string, score1 int, team2 string, score2 int)</code> and <code>Ranking() []string</code> (sorted by wins). Choose receivers deliberately.</li>
+ <li>Define <code>Ranker</code> with <code>Ranking() []string</code>. Write <code>RankPrinter(r Ranker, w io.Writer)</code> using <code>io.WriteString</code>, and call it with <code>os.Stdout</code>.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="7" id="done7"> I've finished chapter 7</label>
+</section>
+
+<!-- ============ CH 8 ============ -->
+<section class="ch" id="ch8" data-ch="8">
+<div class="ch-h"><span class="ch-num">CH 08</span><span class="eyebrow">Book pp. 181–202</span></div>
+<h2>Generics</h2>
+<p class="thesis">Type parameters let you write an algorithm or container once, with full type safety. Constraints are interfaces, extended with type sets.</p>
+
+<h3>Why: less repetitive code, more type safety</h3>
+<p>Before 1.18 you had to either write <code>TreeInt</code>, <code>TreeString</code>… or use <code>any</code> and lose type checks (runtime panics, assertions everywhere). Interfaces abstract <i>behavior</i>. Generics abstract <i>types</i> in data structures and algorithms.</p>
+
+<h3>Introducing generics in Go</h3>
+<script type="text/x-go">type Stack[T any] struct {        // type parameter list in [ ]
+    vals []T
+}
+func (s *Stack[T]) Push(val T) { s.vals = append(s.vals, val) }
+func (s *Stack[T]) Pop() (T, bool) {
+    if len(s.vals) == 0 {
+        var zero T                // the idiomatic zero value of a type parameter
+        return zero, false
+    }
+    top := s.vals[len(s.vals)-1]
+    s.vals = s.vals[:len(s.vals)-1]
+    return top, true
+}
+func (s Stack[T]) Contains(val T) bool { ... }   // needs ==, so T must be 'comparable'
+var intStack Stack[int]          // instantiate with a concrete type</script>
+<p><code>any</code> allows every type but no operators. <code>comparable</code> allows <code>==</code> and <code>!=</code>. Methods can use the type's parameters but <b>can't declare their own</b>.</p>
+
+<h3>Generic functions abstract algorithms</h3>
+<script type="text/x-go">func Map[T1, T2 any](s []T1, f func(T1) T2) []T2 {
+    r := make([]T2, len(s))
+    for i, v := range s { r[i] = f(v) }
+    return r
+}
+func Filter[T any](s []T, f func(T) bool) []T { ... }
+func Reduce[T1, T2 any](s []T1, init T2, f func(T2, T1) T2) T2 { ... }
+
+lengths := Map(words, func(s string) int { return len(s) })   // types inferred</script>
+
+<h3>Generics and interfaces</h3>
+<script type="text/x-go">type Pair[T fmt.Stringer] struct { Val1, Val2 T }   // any interface can be a constraint
+
+type Differ[T any] interface {                     // interfaces can have type parameters
+    fmt.Stringer
+    Diff(T) float64
+}
+func FindCloser[T Differ[T]](pair1, pair2 Pair[T]) Pair[T] { ... }</script>
+
+<h3>Use type terms to specify operators</h3>
+<script type="text/x-go">type Integer interface {
+    ~int | ~int8 | ~int16 | ~int32 | ~int64 |
+    ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr
+}
+func divAndRemainder[T Integer](num, denom T) (T, T, error) {
+    if denom == 0 { return 0, 0, errors.New("cannot divide by zero") }
+    return num / denom, num % denom, nil
+}
+type MyInt int
+divAndRemainder(MyInt(10), MyInt(3))   // OK thanks to ~ (underlying type match)
+
+type PrintableInt interface { ~int; String() string }  // mix type terms and methods</script>
+<ul>
+ <li>A <b>type element</b> (<code>int | float64</code>) defines a <b>type set</b>. Operators are allowed if every type in the set supports them.</li>
+ <li><code>~T</code> means "any type whose <i>underlying</i> type is T".</li>
+ <li>Interfaces with type elements can <b>only be used as constraints</b>, never as variable types.</li>
+ <li>The standard library provides <code>cmp.Ordered</code> (everything that supports <code>&lt;</code>); the <code>golang.org/x/exp/constraints</code> package has more.</li>
+</ul>
+
+<h3>Type inference and generics</h3>
+<p>Type arguments are usually inferred from the function arguments. When a type parameter appears only in the return type, you must specify it: <code>Convert[int, float64](x)</code>.</p>
+
+<h3>Type elements limit constants</h3>
+<p>A constant assigned to a generic type must fit <b>every</b> type in the set. For <code>Integer</code>, <code>return a + 1000</code> fails to compile because 1000 doesn't fit in <code>int8</code>.</p>
+
+<h3>Combining generic functions with generic data structures</h3>
+<script type="text/x-go">type OrderableFunc[T any] func(t1, t2 T) int     // returns <0, 0, >0
+type Tree[T any] struct { f OrderableFunc[T]; root *Node[T] }
+type Node[T any] struct { val T; left, right *Node[T] }
+func NewTree[T any](f OrderableFunc[T]) *Tree[T] { return &Tree[T]{f: f} }
+
+t1 := NewTree(cmp.Compare[int])                        // ordered built-ins
+t2 := NewTree(func(a, b Person) int { return cmp.Compare(a.Age, b.Age) })
+t3 := NewTree(Person.Order)                            // method expression!</script>
+<p>Passing a comparison function makes the container work for any type, ordered built-ins and custom structs alike.</p>
+
+<h3>More on comparable</h3>
+<p>Since Go 1.20, interface types satisfy <code>comparable</code>. So a generic <code>==</code> can still <b>panic at runtime</b> if the interface holds a non-comparable value, such as a slice.</p>
+
+<h3>Things that are left out</h3>
+<ul>
+ <li>No operator overloading. No type parameters on methods. No variadic type parameters. No specialization (a faster version for one type). No currying of type parameters. No metaprogramming.</li>
+ <li>Union constraints can't contain interfaces with methods.</li>
+</ul>
+
+<h3>Idiomatic Go and generics</h3>
+<ul>
+ <li>Don't replace interface parameters with generics: <code>func F(r io.Reader)</code> is better than <code>func F[T io.Reader](r T)</code>.</li>
+ <li><b>Performance is mixed:</b> Go compiles one version per <i>GC shape</i> (all pointer types share one) and passes a runtime dictionary. Code using interface-constrained type parameters may be slower than plain interfaces. Benchmark it.</li>
+ <li>Use generics for containers and for algorithms over slices, maps and channels.</li>
+</ul>
+
+<h3>Adding generics to the standard library</h3>
+<p>Use these before writing your own: <code>slices</code> (<code>Contains</code>, <code>Index</code>, <code>Sort</code>, <code>SortFunc</code>, <code>BinarySearch</code>, <code>Equal</code>, <code>Insert</code>, <code>Delete</code>, <code>Compact</code>, <code>Max</code>, <code>Reverse</code>), <code>maps</code> (<code>Clone</code>, <code>Equal</code>, <code>DeleteFunc</code>, <code>Keys</code>, <code>Values</code>), <code>cmp</code> (<code>Ordered</code>, <code>Compare</code>, <code>Less</code>, <code>Or</code>), and <code>sync.OnceValue</code>.</p>
+
+<h3>Future features unlocked</h3>
+<p>Generics opened the door to iterators: range-over-func arrived in Go 1.23 (<code>iter.Seq[T]</code>, <code>slices.All</code>, <code>maps.Keys</code> returning iterators). Generic methods and generic type aliases are still discussed.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Write a generic <code>Double</code> for any integer or float type. Define the constraint yourself.</li>
+ <li>Define <code>Printable</code>: implements <code>fmt.Stringer</code> <i>and</i> has underlying type int or float64. Make types that satisfy it and a function that prints one.</li>
+ <li>Write a generic singly linked list of <code>comparable</code> values with <code>Add(T)</code>, <code>Insert(T, pos int)</code> and <code>Index(T) int</code>.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="8" id="done8"> I've finished chapter 8</label>
+</section>
+
+<!-- ============ CH 9 ============ -->
+<section class="ch" id="ch9" data-ch="9">
+<div class="ch-h"><span class="ch-num">CH 09</span><span class="eyebrow">Book pp. 203–221</span></div>
+<h2>Errors</h2>
+<p class="thesis">Errors are ordinary values you return, inspect and wrap. There are no exceptions. <code>panic</code> is reserved for unrecoverable situations.</p>
+
+<h3>How to handle errors: the basics</h3>
+<script type="text/x-go">type error interface { Error() string }     // the built-in interface
+
+func calcRemainderAndMod(num, denom int) (int, int, error) {
+    if denom == 0 {
+        return 0, 0, errors.New("denominator is 0")
+    }
+    return num / denom, num % denom, nil
+}
+if err != nil { fmt.Println(err); os.Exit(1) }</script>
+<ul>
+ <li>Return the error <b>last</b>; return <code>nil</code> on success. Error messages are lowercase with no trailing punctuation.</li>
+ <li>When returning a non-nil error, return zero values for the other results.</li>
+ <li><b>Why no exceptions:</b> they add invisible exit paths. Returning errors makes failure handling explicit, and the unused-variable rule forces you to look at <code>err</code> (or discard it visibly with <code>_</code>).</li>
+ <li>Indent the error path and keep the happy path un-indented on the left.</li>
+</ul>
+
+<h3>Use strings for simple errors</h3>
+<p><code>errors.New("msg")</code> or <code>fmt.Errorf("%d isn't even", i)</code>, which formats with verbs.</p>
+
+<h3>Sentinel errors</h3>
+<script type="text/x-go">var ErrNotFound = errors.New("not found")   // package-level, name starts with Err
+if err == zip.ErrFormat { ... }             // classic examples: io.EOF, sql.ErrNoRows</script>
+<p>A sentinel signals that processing can't continue for a specific, checkable reason. It becomes <b>part of your public API</b>, so you must keep it forever. Prefer reusing standard ones. Check them with <code>errors.Is</code> (not <code>==</code>) so wrapped errors still match.</p>
+
+<h3>Errors are values</h3>
+<script type="text/x-go">type Status int
+const ( InvalidLogin Status = iota + 1; NotFound )
+type StatusErr struct {
+    Status  Status
+    Message string
+}
+func (se StatusErr) Error() string { return se.Message }</script>
+<div class="call trap"><b class="t">Trap: the typed-nil error</b>Never declare <code>var genErr StatusErr</code> or <code>var err *MyErr</code> and return it as <code>error</code>. If the pointer is nil, the returned <code>error</code> is <b>not nil</b> (type set, value nil). Return the literal <code>nil</code> on success, and declare the variable as type <code>error</code>. See the interface-nil explainer in chapter 7.</div>
+
+<h3>Wrapping errors</h3>
+<script type="text/x-go">func fileChecker(name string) error {
+    f, err := os.Open(name)
+    if err != nil {
+        return fmt.Errorf("in fileChecker: %w", err)   // %w wraps; %v would just format
+    }
+    f.Close()
+    return nil
+}
+err := fileChecker("not_here.txt")
+if wrapped := errors.Unwrap(err); wrapped != nil { fmt.Println(wrapped) }
+
+// custom types join the chain by implementing Unwrap
+func (se StatusErr) Unwrap() error { return se.Err }</script>
+<p>Wrapping adds context while keeping the original error inspectable. Use <code>%v</code> instead of <code>%w</code> when you deliberately don't want callers to depend on the underlying error, since wrapping makes it part of your API.</p>
+
+<h3>Wrapping multiple errors</h3>
+<script type="text/x-go">var errs []error
+if len(p.FirstName) == 0 { errs = append(errs, errors.New("field FirstName cannot be empty")) }
+if len(p.LastName) == 0  { errs = append(errs, errors.New("field LastName cannot be empty")) }
+if len(errs) > 0 { return errors.Join(errs...) }     // Go 1.20
+
+err := fmt.Errorf("first: %w, second: %w", err1, err2) // multiple %w
+// custom: implement Unwrap() []error  (and type-switch on both Unwrap forms when walking)</script>
+
+<h3>Is and As</h3>
+<div class="ex" data-ex="errChain"></div>
+<script type="text/x-go">if errors.Is(err, os.ErrNotExist) { ... }       // matches anywhere in the chain (uses ==)
+
+var pathErr *fs.PathError                      // pointer to a VARIABLE of the target type
+if errors.As(err, &pathErr) {
+    fmt.Println(pathErr.Path)                  // now a typed value you can use
+}
+
+// Custom matching: implement Is (e.g. compare only some fields)
+func (me MyErr) Is(target error) bool {
+    if me2, ok := target.(MyErr); ok { return slices.Equal(me.Codes, me2.Codes) }
+    return false
+}</script>
+<p><b>Use <code>errors.Is</code></b> for a specific instance or sentinel value. <b>Use <code>errors.As</code></b> to find an error of a particular <i>type</i> and get at its fields. The second argument to <code>As</code> must be a non-nil pointer to a variable of an error type or an interface. You can also implement <code>As(any) bool</code> for unusual cases.</p>
+
+<h3>Wrapping errors with defer</h3>
+<script type="text/x-go">func DoSomeThings(val1 int, val2 string) (_ string, err error) {
+    defer func() {
+        if err != nil {
+            err = fmt.Errorf("in DoSomeThings: %w", err)   // one place adds context
+        }
+    }()
+    val3, err := doThing1(val1)
+    if err != nil { return "", err }
+    ...
+}</script>
+<p>Use this when every error from a function gets the same message. If messages differ per call site, wrap each one explicitly.</p>
+
+<h3>panic and recover</h3>
+<script type="text/x-go">func div60(i int) {
+    defer func() {
+        if v := recover(); v != nil {   // recover only works inside a deferred function
+            fmt.Println(v)
+        }
+    }()
+    fmt.Println(60 / i)                 // i == 0 → runtime panic → recovered
+}</script>
+<ul>
+ <li>A <b>panic</b> means the runtime (or your code) hit a state it can't continue from: out-of-bounds index, nil map write, nil dereference. The current function stops, deferred calls run up the stack, and the program exits with a stack trace.</li>
+ <li><code>recover()</code> stops the unwinding; it returns <code>nil</code> if there's no panic.</li>
+ <li><b>Don't use panic/recover as exceptions.</b> After a panic, usually log it and exit with <code>os.Exit(1)</code>, because state may be inconsistent.</li>
+ <li>Real use: a <b>library must not let a panic escape its public API</b>. Recover at the boundary and convert it to an error. Do the same in goroutines, where an unrecovered panic kills the whole program.</li>
+</ul>
+
+<h3>Getting a stack trace from an error</h3>
+<p>Go errors don't carry stack traces. Add them with a third-party package such as <code>github.com/cockroachdb/errors</code> and print with <code>%+v</code>. Build with <code>-trimpath</code> so traces don't leak your machine's file paths.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Create a sentinel <code>ErrInvalidID</code> and detect it in main with <code>errors.Is</code> while validating employee records.</li>
+ <li>Define an <code>EmptyFieldErr</code> type that stores the field name. Detect it with <code>errors.As</code> and print the field.</li>
+ <li>Instead of stopping at the first error, return all of them via <code>errors.Join</code>, then use <code>errors.Is</code>/<code>As</code> on the joined result.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="9" id="done9"> I've finished chapter 9</label>
+</section>
+</div>
+<div class="col">
+<!-- ============ CH 10 ============ -->
+<section class="ch" id="ch10" data-ch="10">
+<div class="ch-h"><span class="ch-num">CH 10</span><span class="eyebrow">Book pp. 223–261</span></div>
+<h2>Modules, packages and imports</h2>
+<p class="thesis">Repository ⊇ module ⊇ package. Capitalization controls visibility, and minimal version selection keeps builds reproducible.</p>
+
+<h3>Repositories, modules and packages</h3>
+<ul>
+ <li><b>Repository:</b> version-control storage (usually one module per repo).</li>
+ <li><b>Module:</b> the unit of versioning and distribution. A tree of packages with one <code>go.mod</code>, identified by a <b>module path</b>, usually its repo URL (<code>github.com/you/proj</code>).</li>
+ <li><b>Package:</b> one directory of <code>.go</code> files sharing a <code>package</code> clause. The unit of code organization and visibility.</li>
+</ul>
+
+<h3>Using go.mod</h3>
+<script type="text/x-sh">module github.com/learning-go-book-2e/money
+
+go 1.22                       // minimum Go version (with 1.21+, enforced)
+toolchain go1.22.2            // optional: preferred toolchain
+
+require (
+    github.com/ericlagergren/decimal v0.0.0-20211103172832-aca2edc11f73
+    github.com/shopspring/decimal v1.3.1
+)
+require github.com/foo/bar v1.2.0 // indirect  ← needed by a dependency</script>
+<ul>
+ <li><b>The go directive</b> sets the language version for the module. Since 1.21 it is a hard minimum: an older toolchain will download a newer one, controlled by <code>GOTOOLCHAIN</code>. It also enables version-gated semantics such as the 1.22 loop variable change.</li>
+ <li><b>require</b> lists direct and <code>// indirect</code> dependencies with minimum versions. Other directives: <code>replace</code>, <code>exclude</code>, <code>retract</code> (below).</li>
+</ul>
+
+<h3>Importing and exporting</h3>
+<p>An identifier starting with an <b>uppercase</b> letter is exported. Lowercase (or <code>_</code>) is package-private. There are no <code>public</code>/<code>private</code> keywords. Everything exported is API you have to maintain, so export deliberately.</p>
+
+<h3>Creating and accessing a package</h3>
+<script type="text/x-go">// file: package_example/math/math.go
+package math
+func Double(a int) int { return a * 2 }
+
+// file: package_example/main.go
+package main
+import (
+    "fmt"
+    "github.com/learning-go-book-2e/package_example/do-format"   // import by PATH
+    "github.com/learning-go-book-2e/package_example/math"
+)
+func main() { fmt.Println(math.Double(2), format.Number(4)) } // use by package NAME</script>
+<ul>
+ <li>Imports use the module path plus the directory, never relative paths. Unused imports are a compile error.</li>
+ <li>The package name should match its directory's last element. Exceptions: <code>main</code>, and directory names that aren't valid identifiers (as with <code>do-format</code> above, whose package is <code>format</code>).</li>
+</ul>
+
+<h3>Naming packages</h3>
+<ul>
+ <li>Short, lowercase, one word, and descriptive of what it provides: <code>extract</code>, <code>format</code>. Avoid <code>util</code>, <code>helpers</code>, <code>common</code>.</li>
+ <li>Don't repeat the package name: <code>extract.Names</code>, not <code>extract.ExtractNames</code>.</li>
+</ul>
+
+<h3>Overriding a package's name</h3>
+<script type="text/x-go">import (
+    crand "crypto/rand"     // alias to resolve a clash with math/rand
+    "math/rand"
+    _ "github.com/lib/pq"   // blank import: run its init() only (registers a driver)
+    // . "fmt"              // dot import: dumps names into your scope. Avoid.
+)</script>
+
+<h3>Documenting your code with Go doc comments</h3>
+<script type="text/x-go">// Package convert provides various utilities to make it easy to convert money
+// from one currency to another.
+package convert
+
+// Money represents the combination of an amount of money
+// and the currency the money is in.
+//
+// The value is stored using a [github.com/shopspring/decimal.Decimal].
+type Money struct { ... }
+
+// # Heading          ← section headings in package docs
+//
+//	code blocks are indented with an extra tab
+//   - list items</script>
+<p>Comments sit directly above the declaration with no blank line and start with the item's name. Package comments go above <code>package</code>; long ones live in <code>doc.go</code>. Use <code>[Name]</code> to link. View them with <code>go doc pkg.Name</code> or on pkg.go.dev.</p>
+
+<h3>Using the internal package</h3>
+<p>Code in a directory named <code>internal</code> can be imported only by its parent directory's package and the packages under that parent. It's shared within your module and hidden from outsiders.</p>
+
+<h3>Avoiding circular dependencies</h3>
+<p>Import cycles are compile errors. Fix one by merging the two packages if they're really one concern, or by moving the shared bits into a third package (often just the types or an interface).</p>
+
+<h3>Organizing your module</h3>
+<ul>
+ <li>Small module: keep it flat, everything in the root.</li>
+ <li>Multiple binaries: <code>cmd/&lt;app&gt;/main.go</code>. Shared private code goes in <code>internal/</code>.</li>
+ <li>Organize by domain or feature, not by technical layer. Standard layouts posted online aren't official. Let structure grow with the project.</li>
+</ul>
+
+<h3>Gracefully renaming and reorganizing your API</h3>
+<script type="text/x-go">type Foo struct { x int; S string }
+func (f Foo) Hello() string { return "hello" }
+
+type Bar = Foo        // type ALIAS (=): the very same type, with all its methods
+// Unlike 'type Bar Foo', an alias keeps methods and needs no conversion.</script>
+<p>Keep old names as aliases (types) or forwarding functions while users migrate. You can't alias an unexported field or method out of existence, and an alias can't add methods of its own.</p>
+
+<h3>Avoiding the init function if possible</h3>
+<p><code>func init()</code> runs automatically, once, before <code>main</code>, in every package that defines it (a package can have several). It hides state changes and runs on import. Limit it to initializing immutable package-level values such as lookup tables or compiled regexps. The blank-import-plus-registration pattern is now considered a mistake. Prefer explicit setup functions.</p>
+
+<h3>Importing third-party code</h3>
+<script type="text/x-sh">go get ./...               # resolve imports in your code, update go.mod/go.sum
+go get github.com/shopspring/decimal@v1.3.1
+go mod tidy               # add missing, remove unused requires
+go list -m all            # every module in the build</script>
+<p><code>go.sum</code> records cryptographic hashes of each module version, so a modified dependency fails the build. Commit both <code>go.mod</code> and <code>go.sum</code>. Third-party code is built from source, and the whole dependency graph compiles into your binary.</p>
+
+<h3>Working with versions</h3>
+<script type="text/x-sh">go list -m -versions github.com/learning-go-book-2e/simpletax   # available versions
+go get github.com/learning-go-book-2e/simpletax@v1.0.0          # downgrade or pin
+go mod why -m github.com/foo/bar                                 # why is this here?</script>
+<p>Go uses <b>semantic versioning</b> <code>vMAJOR.MINOR.PATCH</code>. Pre-release versions look like <code>v1.2.0-beta1</code>. Untagged commits get <b>pseudo-versions</b> such as <code>v0.0.0-20211103172832-aca2edc11f73</code>.</p>
+
+<h3>Minimal version selection</h3>
+<div class="ex" data-ex="mvs"></div>
+<p>When several modules require different versions of the same dependency, Go picks the <b>lowest version that satisfies all of them</b>, which is the highest of the stated minimums. Not the newest available. Builds are reproducible, with no SAT solver and no lock file beyond <code>go.mod</code>. If that choice breaks something, the semver contract was violated: report it and pin with <code>exclude</code>/<code>replace</code>.</p>
+
+<h3>Updating to compatible / incompatible versions</h3>
+<ul>
+ <li><code>go get -u=patch pkg</code>: latest patch of your current minor. <code>go get -u pkg</code>: latest minor/patch. <code>go get pkg@v1.1.0</code>: exact.</li>
+ <li><b>Semantic import versioning:</b> a major version ≥ 2 is a <i>different module path</i>, e.g. <code>github.com/you/simpletax/v2</code>. You import it with that path, and v1 and v2 can coexist in one build.</li>
+</ul>
+
+<h3>Vendoring</h3>
+<p><code>go mod vendor</code> copies every dependency into <code>./vendor</code>, and the build then uses it. Re-run it after every dependency change. It's mostly unnecessary now that proxies exist, but useful in air-gapped environments or when you must audit everything.</p>
+
+<h3>Using pkg.go.dev</h3>
+<p>The central index of Go modules: docs, versions, license, importers and vulnerabilities, generated from your doc comments.</p>
+
+<h3>Publishing &amp; versioning your module</h3>
+<ul>
+ <li>Push to a public repo with an open-source license (MIT, BSD, Apache 2.0) in <code>LICENSE</code>. Nothing needs uploading: the proxy fetches on first request.</li>
+ <li>Version with git tags: <code>git tag v1.0.0 &amp;&amp; git push origin v1.0.0</code>.</li>
+ <li>For a v2: change the module path to <code>/v2</code> in <code>go.mod</code> and in your internal imports. Then either put v2 in a <code>v2</code> subdirectory or (more common) on the main branch while maintaining v1 on a branch.</li>
+ <li>Keep v0 while the API is unstable: v0.x has no compatibility promise.</li>
+</ul>
+
+<h3>Overriding dependencies</h3>
+<script type="text/x-sh">replace github.com/jonbodner/proteus => github.com/someone/proteus v1.0.1   // a fork
+replace github.com/jonbodner/proteus => ../projects/proteus             // local dir
+exclude github.com/foo/bar v1.2.3                                       // never use this version</script>
+<p><code>replace</code> and <code>exclude</code> apply only in the main module. Dependencies' replace lines are ignored.</p>
+
+<h3>Retracting a version of your module</h3>
+<script type="text/x-sh">retract v1.5.0 // not fully tested
+retract [v1.7.0, v1.7.5] // crashes on Mac ARM64</script>
+<p>Add this to <code>go.mod</code> and publish a <b>new</b> version that contains it. Retracted versions remain usable by anyone pinned to them, but <code>go get</code> stops choosing them.</p>
+
+<h3>Using workspaces to modify modules simultaneously</h3>
+<script type="text/x-sh">go work init ./my_workspace_app        # creates go.work
+go work use ./workspace_lib             # add a local module to the workspace
+# Now the app builds against your local, unpublished lib. Don't commit go.work.</script>
+
+<h3>Module proxy servers</h3>
+<ul>
+ <li>By default <code>go get</code> fetches through <code>proxy.golang.org</code>, which caches every public module version forever (so code survives deleted repos) and checks hashes against the checksum database <code>sum.golang.org</code>.</li>
+ <li><code>GOPROXY=direct</code> fetches from repos directly. You can run your own proxy (Athens, Artifactory) or list fallbacks: <code>GOPROXY=https://proxy.example.com,https://proxy.golang.org,direct</code>.</li>
+ <li><b>Private repos:</b> <code>GOPRIVATE=*.example.com,company.com/repo</code> skips the proxy and checksum DB for matching paths.</li>
+</ul>
+<h3>Additional details</h3>
+<p>The official <b>Go Modules Reference</b> (go.dev/ref/mod) covers every directive and edge case.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Create a public module with a function <code>Add[T Number](a, b T) T</code>, a doc comment, and tag it <code>v1.0.0</code>.</li>
+ <li>Add a doc example and publish <code>v1.0.1</code>. Then make a breaking change, publish <code>v2.0.0</code> under <code>/v2</code>, and import both versions from a test program.</li>
+ <li>Use <code>go work</code> to develop the library and a consumer side by side without publishing.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="10" id="done10"> I've finished chapter 10</label>
+</section>
+
+<!-- ============ CH 11 ============ -->
+<section class="ch" id="ch11" data-ch="11">
+<div class="ch-h"><span class="ch-num">CH 11</span><span class="eyebrow">Book pp. 263–286</span></div>
+<h2>Go tooling</h2>
+<p class="thesis">Go's toolchain and its ecosystem give you linting, vulnerability scanning, code generation, embedding and cross-compiling from the command line.</p>
+
+<h3>go run for small programs</h3>
+<p><code>go run main.go</code> compiles to a temp directory and executes, so Go works like a scripting language for quick tools.</p>
+
+<h3>Adding third-party tools with go install</h3>
+<script type="text/x-sh">go install github.com/rakyll/hey@latest            # builds into $GOBIN (default ~/go/bin)
+go install honnef.co/go/tools/cmd/staticcheck@latest
+go install golang.org/x/tools/cmd/goimports@latest</script>
+<p>Tools are distributed as source and installed with a version (<code>@latest</code> or <code>@v1.2.3</code>). Re-run to update.</p>
+
+<h3>goimports</h3>
+<p>Like <code>go fmt</code>, but it also adds missing imports, removes unused ones and groups std vs third-party. <code>goimports -l -w .</code> (list files, write changes). Configure your editor to run it on save.</p>
+
+<h3>Code-quality scanners</h3>
+<div class="tw"><table>
+ <tr><th>Tool</th><th>What it is</th></tr>
+ <tr><td><b>staticcheck</b></td><td>150+ checks for bugs, simplifications and deprecated APIs. <code>staticcheck ./...</code>. Low false-positive rate, so it's a good first linter.</td></tr>
+ <tr><td><b>revive</b></td><td>Successor to golint: style and naming rules, configurable via <code>revive.toml</code>.</td></tr>
+ <tr><td><b>golangci-lint</b></td><td>Runs dozens of linters at once (including staticcheck, revive, govet, errcheck, shadow), configured in <code>.golangci.yml</code>. Install the binary, not via go install. Enable linters gradually and agree on them as a team.</td></tr>
+</table></div>
+
+<h3>govulncheck</h3>
+<script type="text/x-sh">go install golang.org/x/vuln/cmd/govulncheck@latest
+govulncheck ./...     # reports known CVEs that your code ACTUALLY CALLS
+go get -u=patch github.com/vuln/dep && go mod tidy</script>
+
+<h3>Embedding content into your program</h3>
+<script type="text/x-go">import "embed"
+
+//go:embed passwords.txt
+var passwords string             // or []byte
+
+//go:embed help
+var helpInfo embed.FS            // a read-only file system (whole directory)
+
+data, err := helpInfo.ReadFile("help/" + name)
+// patterns: //go:embed *.html static/*    hidden files: //go:embed all:dir</script>
+<p>The comment must sit directly above a package-level variable, and the file must import <code>embed</code> (use <code>_ "embed"</code> if only strings/bytes are embedded). The result is a single self-contained binary with its templates and static assets. Files starting with <code>.</code> or <code>_</code> are skipped unless you use the <code>all:</code> prefix or name them explicitly.</p>
+
+<h3>go generate</h3>
+<script type="text/x-go">//go:generate protoc -I=. --go_out=. --go_opt=module=github.com/x/proto person.proto
+//go:generate stringer -type=Direction      // generates String() for an enum type</script>
+<p><code>go generate ./...</code> runs the commands in these comments. It never runs automatically during build. <b>Commit the generated code</b> so builds don't need the generators. In a Makefile, make <code>build</code> depend on a <code>generate</code> target.</p>
+
+<h3>Reading the build info inside a binary</h3>
+<script type="text/x-sh">go version -m ./mybinary     # module path, deps with hashes, VCS revision, build flags
+govulncheck -mode=binary ./mybinary</script>
+<p>Inside the program, <code>runtime/debug.ReadBuildInfo()</code> returns the same data, which is handy for <code>--version</code> output.</p>
+
+<h3>Building binaries for other platforms</h3>
+<script type="text/x-sh">GOOS=linux GOARCH=amd64 go build
+GOOS=windows GOARCH=arm64 go build
+go tool dist list                 # every supported pair</script>
+
+<h3>Using build tags</h3>
+<script type="text/x-go">//go:build linux && !arm64        // first line(s) of the file, then a blank line
+package mypkg</script>
+<p>Files named <code>*_linux.go</code> or <code>*_windows_amd64.go</code> are included only for that OS/arch, with no tag needed. Custom tags are enabled with <code>go build -tags integration</code>.</p>
+
+<h3>Testing versions of Go</h3>
+<script type="text/x-sh">go install golang.org/dl/go1.19.2@latest
+go1.19.2 download
+go1.19.2 build                    # run a different toolchain side by side
+GOTOOLCHAIN=go1.21.0 go version   # 1.21+: switch via env</script>
+
+<h3>go help</h3>
+<p><code>go help build</code>, <code>go help importpath</code>, <code>go help testflag</code>, <code>go help environment</code>: authoritative and offline.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Embed the Universal Declaration of Human Rights in several languages with <code>embed.FS</code>. Print the text for the language passed on the command line, and list the options when none is given.</li>
+ <li>Install staticcheck, run it against the program, and fix what it reports.</li>
+ <li>Cross-compile for Windows on ARM64. Inspect the binary with <code>go version -m</code>.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="11" id="done11"> I've finished chapter 11</label>
+</section>
+
+<!-- ============ CH 12 ============ -->
+<section class="ch" id="ch12" data-ch="12">
+<div class="ch-h"><span class="ch-num">CH 12</span><span class="eyebrow">Book pp. 287–318</span></div>
+<h2>Concurrency in Go</h2>
+<p class="thesis">"Share memory by communicating." Goroutines are cheap, channels coordinate them, <code>select</code> multiplexes, and every goroutine you start needs a guaranteed way to end.</p>
+
+<h3>When to use concurrency</h3>
+<ul>
+ <li><b>Concurrency is not parallelism.</b> Concurrency is structuring a program as independently executing parts. Whether they run in parallel depends on cores and the workload.</li>
+ <li>Concurrency only helps when tasks are independent <i>and</i> waiting dominates (I/O such as network and disk), or the CPU work is big enough to outweigh coordination overhead. Adding goroutines to fast in-memory work often makes it slower. Benchmark.</li>
+ <li>Amdahl's law: speed-up is capped by the serial part of the work.</li>
+</ul>
+
+<h3>Goroutines</h3>
+<script type="text/x-go">func process(val int) int { return val * 2 }   // business logic stays concurrency-free
+
+func processConcurrently(inVals []int) []int {
+    in := make(chan int, 5)
+    out := make(chan int, 5)
+    for range 5 {
+        go func() {                  // 'go' + any function call
+            for val := range in {
+                out <- process(val)
+            }
+        }()
+    }
+    // ... feed 'in', read 'out'
+}</script>
+<p>A goroutine is a lightweight thread managed by the Go runtime. It starts with a few KB of stack that grows as needed, so a program can run hundreds of thousands. The scheduler multiplexes goroutines onto OS threads (M:N), parks goroutines blocked on I/O, and steals work between threads. Return values of a <code>go</code> call are discarded. Communicate through channels.</p>
+
+<h3>Channels: reading, writing, buffering</h3>
+<script type="text/x-go">ch := make(chan int)        // unbuffered
+ch <- 10                    // send (blocks until a receiver takes it)
+a := <-ch                   // receive
+bch := make(chan int, 10)   // buffered: sends block only when full
+len(bch); cap(bch)          // queued values; buffer size
+func reader(in <-chan int)  // receive-only parameter
+func writer(out chan<- int) // send-only parameter</script>
+<div class="ex" data-ex="channels"></div>
+
+<h3>for-range, closing, behavior</h3>
+<script type="text/x-go">for v := range ch { ... }   // loops until ch is closed (and drained)
+close(ch)                   // ONLY the writer closes; signals "no more values"
+v, ok := <-ch               // ok == false → closed and empty (v is the zero value)</script>
+<div class="tw"><table>
+ <tr><th></th><th>Unbuffered, open</th><th>Buffered, open</th><th>Closed</th><th>nil</th></tr>
+ <tr><td><b>Read</b></td><td>Waits for a writer</td><td>Waits if empty</td><td>Zero value immediately (use comma ok)</td><td>Blocks forever</td></tr>
+ <tr><td><b>Write</b></td><td>Waits for a reader</td><td>Waits if full</td><td><b>PANIC</b></td><td>Blocks forever</td></tr>
+ <tr><td><b>Close</b></td><td>Works</td><td>Works; remaining values still readable</td><td><b>PANIC</b></td><td><b>PANIC</b></td></tr>
+</table></div>
+<p>With several writers, nobody can close safely alone. Use a <code>sync.WaitGroup</code> and close after every writer is done.</p>
+
+<h3>select</h3>
+<script type="text/x-go">select {
+case v := <-ch1:
+    fmt.Println(v)
+case v, ok := <-ch2:
+    if !ok { ch2 = nil; continue }   // closed: disable this case (see below)
+case ch3 <- x:
+    fmt.Println("wrote", x)
+case <-ctx.Done():
+    return ctx.Err()
+default:                            // optional: makes select non-blocking
+}</script>
+<ul>
+ <li>If several cases are ready, <code>select</code> picks <b>randomly</b>, which prevents starvation. It also <b>avoids deadlock from inconsistent lock ordering</b>: the book's example shows two goroutines that would deadlock with plain sends but succeed with select.</li>
+ <li>If every goroutine is blocked, the runtime kills the program: "fatal error: all goroutines are asleep - deadlock!"</li>
+ <li>The <b>for-select loop</b> is the most common concurrency idiom. Always include an exit case, like <code>ctx.Done()</code> or a done channel. Don't put a <code>default</code> in a for-select loop: it busy-loops.</li>
+</ul>
+<div class="ex" data-ex="select"></div>
+
+<h3>Keep your APIs concurrency-free</h3>
+<p>Hide goroutines, channels and mutexes inside your implementation. Exported functions take and return ordinary values. If a channel does appear in your API, you've made users responsible for buffering and closing. Exception: helper libraries built specifically for concurrency.</p>
+
+<h3>Goroutines, for loops and varying variables</h3>
+<div class="ex" data-ex="loopvar"></div>
+<p>Before Go 1.22 the fix was shadowing (<code>v := v</code>) or passing the value as a parameter (<code>go func(val int){…}(v)</code>). In 1.22+ each iteration has its own variable. Still, <b>any closure that captures a variable whose value may change</b> should get the value as a parameter.</p>
+
+<h3>Always clean up your goroutines</h3>
+<script type="text/x-go">func countTo(max int) <-chan int {
+    ch := make(chan int)
+    go func() {
+        for i := range max { ch <- i }
+        close(ch)
+    }()
+    return ch
+}
+for i := range countTo(10) {
+    if i > 5 { break }   // LEAK: the goroutine blocks forever on ch <- 6
+}</script>
+<p>A goroutine blocked forever is a <b>leak</b>. Its memory and stack are never reclaimed, and the scheduler keeps tracking it.</p>
+
+<h3>Use the context to terminate goroutines</h3>
+<script type="text/x-go">func countTo(ctx context.Context, max int) <-chan int {
+    ch := make(chan int)
+    go func() {
+        defer close(ch)
+        for i := range max {
+            select {
+            case <-ctx.Done():
+                return
+            case ch <- i:
+            }
+        }
+    }()
+    return ch
+}
+ctx, cancel := context.WithCancel(context.Background())
+defer cancel()              // cancelling stops the producer goroutine
+for i := range countTo(ctx, 10) { if i > 5 { break } }</script>
+
+<h3>Know when to use buffered and unbuffered channels</h3>
+<p>Default to <b>unbuffered</b>: it gives you a hand-off guarantee, with no hidden queue. Use <b>buffered</b> when you know how many goroutines will send (gathering N results), when you want to limit how much work is queued, or to manage how much work is in flight.</p>
+<script type="text/x-go">func processChannel(ch chan int) []int {
+    const conc = 10
+    results := make(chan int, conc)       // buffer = number of senders → none block
+    for range conc {
+        go func() { v := <-ch; results <- process(v) }()
+    }
+    var out []int
+    for range conc { out = append(out, <-results) }
+    return out
+}</script>
+
+<h3>Implement backpressure</h3>
+<script type="text/x-go">type PressureGauge struct { ch chan struct{} }
+func New(limit int) *PressureGauge {
+    ch := make(chan struct{}, limit)
+    for range limit { ch <- struct{}{} }       // fill with tokens
+    return &PressureGauge{ch: ch}
+}
+func (pg *PressureGauge) Process(f func()) error {
+    select {
+    case <-pg.ch:                              // take a token
+        f()
+        pg.ch <- struct{}{}                    // return it
+        return nil
+    default:
+        return errors.New("no more capacity")  // reject instead of queueing forever
+    }
+}</script>
+<p>A buffered channel used as a token pool limits concurrent work and rejects excess requests quickly, for example returning HTTP 429.</p>
+
+<h3>Turn off a case in a select</h3>
+<p>A read from a closed channel always succeeds immediately, so a closed channel's case would win forever. Set the variable to <code>nil</code> when you detect closure: reads from a nil channel block forever, so that case never fires again.</p>
+
+<h3>Time out code</h3>
+<script type="text/x-go">func timeLimit[T any](worker func() T, limit time.Duration) (T, error) {
+    out := make(chan T, 1)                // buffer 1 so the worker never leaks
+    ctx, cancel := context.WithTimeout(context.Background(), limit)
+    defer cancel()
+    go func() { out <- worker() }()
+    select {
+    case result := <-out:
+        return result, nil
+    case <-ctx.Done():
+        var zero T
+        return zero, errors.New("work timed out")
+    }
+}</script>
+<p>The worker keeps running after the timeout. You just stop waiting for it. To actually stop it, the work itself must watch the context (ch. 14).</p>
+
+<h3>Use WaitGroups</h3>
+<script type="text/x-go">var wg sync.WaitGroup
+wg.Add(3)                                // before starting goroutines
+for range 3 {
+    go func() { defer wg.Done(); doThing() }()
+}
+wg.Wait()                                // blocks until the counter reaches 0
+// Never copy a WaitGroup: pass *sync.WaitGroup, or better, capture it in a closure.
+
+// Pattern: close a results channel once all writers finish
+go func() { wg.Wait(); close(out) }()</script>
+<p>For "wait for all, stop at the first error", use <code>golang.org/x/sync/errgroup</code>.</p>
+
+<h3>Run code exactly once</h3>
+<script type="text/x-go">var parser Parser
+var once sync.Once
+func Parse(s string) string {
+    once.Do(func() { parser = initParser() })   // lazy, thread-safe, runs once
+    return parser.Parse(s)
+}
+// Go 1.21: var initParserCached = sync.OnceValue(initParser)  → call initParserCached()
+// also sync.OnceFunc, sync.OnceValues</script>
+
+<h3>Put your concurrent tools together</h3>
+<script type="text/x-go">// Call services A and B in parallel, then C with both results; 50 ms total budget.
+func GatherAndProcess(ctx context.Context, data Input) (COut, error) {
+    ctx, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
+    defer cancel()
+    ab := newABProcessor()      // holds outA, outB, errs channels (buffer 1 each)
+    ab.start(ctx, data)         // two goroutines; each writes result or error
+    inputC, err := ab.wait(ctx) // select over outA/outB/errs/ctx.Done until both arrive
+    if err != nil { return COut{}, err }
+    c := newCProcessor()
+    c.start(ctx, inputC)
+    return c.wait(ctx)
+}</script>
+<p>The shape is a buffered channel per output so no goroutine leaks, one <code>select</code> that collects results or bails on the first error or timeout, and the context passed everywhere.</p>
+
+<h3>When to use mutexes instead of channels</h3>
+<div class="ex" data-ex="race"></div>
+<script type="text/x-go">type MutexScoreboardManager struct {
+    l          sync.RWMutex
+    scoreboard map[string]int
+}
+func (m *MutexScoreboardManager) Update(name string, val int) {
+    m.l.Lock()
+    defer m.l.Unlock()
+    m.scoreboard[name] = val
+}
+func (m *MutexScoreboardManager) Read(name string) (int, bool) {
+    m.l.RLock()                 // many readers OR one writer
+    defer m.l.RUnlock()
+    val, ok := m.scoreboard[name]
+    return val, ok
+}</script>
+<ul>
+ <li><b>Channels</b> for coordinating goroutines and passing ownership of data through stages. <b>Mutexes</b> for guarding a shared field or struct, like a cache or counter. A mutex can be simpler and faster there.</li>
+ <li>Go mutexes aren't reentrant: locking twice in the same goroutine deadlocks. Never copy a mutex; use pointer receivers. Keep critical sections short.</li>
+ <li><code>sync.Map</code> is only for keys written once and read often, or goroutines working on disjoint key sets. Otherwise use a map plus RWMutex.</li>
+</ul>
+
+<h3>Atomics: you probably don't need these</h3>
+<p><code>sync/atomic</code> (<code>atomic.Int64</code>, <code>atomic.Pointer[T]</code>, <code>CompareAndSwap</code>) gives lock-free single-word operations. It's easy to misuse. Leave it to experts and performance-critical code.</p>
+<h3>Where to learn more</h3>
+<p>The book recommends <i>Concurrency in Go</i> by Katherine Cox-Buday for deeper patterns.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Launch 3 goroutines: 2 each write 10 numbers to one channel, and a third reads and prints them all. Use a WaitGroup and make sure no goroutine leaks.</li>
+ <li>Two goroutines each write 10 numbers to their own channel. Read both in one for-select loop, printing which goroutine sent each number, and handle both channels closing (nil them out).</li>
+ <li>Build <code>map[int]float64</code> of square roots for 0–99,999 lazily with <code>sync.OnceValue</code>, then look up values.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="12" id="done12"> I've finished chapter 12</label>
+</section>
+
+<!-- ============ CH 13 ============ -->
+<section class="ch" id="ch13" data-ch="13">
+<div class="ch-h"><span class="ch-num">CH 13</span><span class="eyebrow">Book pp. 319–347</span></div>
+<h2>The standard library</h2>
+<p class="thesis">"Batteries included", built from small interfaces that compose. Learn io, time, encoding/json, net/http and log/slog, and you can build production services with no dependencies.</p>
+
+<h3>io and friends</h3>
+<script type="text/x-go">type Reader interface { Read(p []byte) (n int, err error) }
+type Writer interface { Write(p []byte) (n int, err error) }</script>
+<ul>
+ <li><code>Read</code> fills <b>your</b> buffer (see slices as buffers, ch. 6) and returns how many bytes it read. Process <code>p[:n]</code> <i>before</i> checking <code>err</code>, since a read can return data plus <code>io.EOF</code>. <code>io.EOF</code> means a normal end, not a failure.</li>
+ <li>Readers <b>compose</b>: <code>gzip.NewReader(file)</code> wraps one reader in another, as do <code>bufio.NewReader</code>, <code>io.LimitReader</code>, <code>io.MultiReader</code>, <code>io.TeeReader</code>, <code>strings.NewReader</code>, <code>bytes.Buffer</code>. Writers likewise: <code>io.MultiWriter</code>.</li>
+ <li><code>io.Copy(dst, src)</code> streams between them. <code>io.ReadAll</code> reads everything into memory (beware large inputs).</li>
+ <li>Others: <code>io.Closer</code>, <code>io.Seeker</code>, and combos (<code>io.ReadCloser</code>, <code>io.ReadWriteSeeker</code>…). <code>io.NopCloser</code> adds a no-op <code>Close</code> to a Reader. <code>os.File</code> implements most of them.</li>
+ <li>Write functions that take <code>io.Reader</code>/<code>io.Writer</code>, so they work with files, network connections, buffers and tests unchanged.</li>
+</ul>
+
+<h3>time</h3>
+<script type="text/x-go">d := 2*time.Hour + 30*time.Minute    // time.Duration is an int64 of nanoseconds
+d2, err := time.ParseDuration("1h30m")
+t, err := time.Parse("2006-01-02 15:04:05 -0700", "2023-03-13 00:00:00 +0000")
+fmt.Println(t.Format("January 2, 2006 at 3:04:05PM MST"))
+// The layout is the REFERENCE TIME: Mon Jan 2 15:04:05 MST 2006  (1 2 3 4 5 6 7)
+t.Equal(t2)        // compare with Equal, not == (== also compares location/monotonic)
+t.Add(d); t.Sub(t2); t.Truncate(time.Hour); t.Before(t2)
+// constants: time.RFC3339, time.DateTime, time.DateOnly, time.Kitchen</script>
+<h4>Monotonic time</h4>
+<p><code>time.Now()</code> also records a <b>monotonic clock</b> reading, so <code>Sub</code> and <code>time.Since</code> stay correct even if the wall clock jumps (NTP, daylight saving). It's stripped when you serialize the time.</p>
+<h4>Timers and timeouts</h4>
+<p><code>time.After(d)</code> returns a channel that fires once (useful in <code>select</code>). <code>time.Tick(d)</code> fires repeatedly. Before 1.23 it couldn't be stopped or garbage collected, so use <code>time.NewTicker</code> with <code>Stop</code> outside trivial programs. <code>time.AfterFunc(d, f)</code> runs <code>f</code> in its own goroutine. <code>time.NewTimer</code> can be stopped and reset.</p>
+
+<h3>encoding/json</h3>
+<script type="text/x-go">type Order struct {
+    ID          string    `json:"id"`
+    Items       []Item    `json:"items"`
+    DateOrdered time.Time `json:"date_ordered"`
+    CustomerID  string    `json:"customer_id,omitempty"`  // drop if zero value
+    Secret      string    `json:"-"`                      // never (un)marshal
+}
+var o Order
+err := json.Unmarshal(data, &o)       // pass a POINTER; reuses your struct
+out, err := json.Marshal(o)           // only EXPORTED fields are encoded</script>
+<ul>
+ <li><b>Struct tags</b> are backtick strings of <code>key:"value"</code> pairs, read through reflection. Without a tag, JSON matching uses the field name, case-insensitively. Tag everything explicitly anyway.</li>
+ <li><b>Streams:</b> <code>json.NewDecoder(r).Decode(&amp;v)</code> and <code>json.NewEncoder(w).Encode(v)</code> work with any io.Reader/Writer. For several JSON values in a row, loop <code>for dec.More() { dec.Decode(&amp;t) }</code>. For a JSON array, read the opening token first.</li>
+ <li><b>Custom parsing:</b> implement <code>json.Marshaler</code> (<code>MarshalJSON() ([]byte, error)</code>, value receiver) and <code>json.Unmarshaler</code> (<code>UnmarshalJSON([]byte) error</code>, pointer receiver) on a type such as <code>type RFC822ZTime struct{ time.Time }</code>. Or, to keep JSON concerns out of your domain type, unmarshal into a shadow struct and convert.</li>
+ <li>Unknown shapes: decode into <code>map[string]any</code>. Numbers arrive as <code>float64</code>, so use <code>dec.UseNumber()</code> to keep them precise.</li>
+</ul>
+
+<h3>net/http: the client</h3>
+<script type="text/x-go">client := &http.Client{Timeout: 30 * time.Second}   // NEVER use http.DefaultClient in prod (no timeout)
+req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://jsonplaceholder.typicode.com/todos/1", nil)
+req.Header.Add("X-My-Client", "Learning Go")
+res, err := client.Do(req)
+if err != nil { panic(err) }
+defer res.Body.Close()                               // always close the body
+if res.StatusCode != http.StatusOK { panic(fmt.Sprintf("unexpected status: got %v", res.Status)) }
+var data struct{ UserID int `json:"userId"`; Title string `json:"title"` }
+err = json.NewDecoder(res.Body).Decode(&data)</script>
+<p>Create one client and share it: it's safe for concurrent use and pools connections. Avoid the convenience functions <code>http.Get</code>/<code>Post</code>, which use the default client.</p>
+
+<h3>net/http: the server</h3>
+<script type="text/x-go">type HelloHandler struct{}
+func (hh HelloHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+    w.Write([]byte("Hello!\n"))     // order: w.Header().Set(...), w.WriteHeader(code), w.Write(body)
+}
+mux := http.NewServeMux()            // Go 1.22 patterns: method + wildcards
+mux.HandleFunc("GET /hello/{name}", func(w http.ResponseWriter, r *http.Request) {
+    name := r.PathValue("name")
+    w.Write([]byte("Hello, " + name + "!\n"))
+})
+s := http.Server{
+    Addr:         ":8080",
+    ReadTimeout:  30 * time.Second,  // ALWAYS set timeouts
+    WriteTimeout: 90 * time.Second,
+    IdleTimeout:  120 * time.Second,
+    Handler:      mux,
+}
+err := s.ListenAndServe()</script>
+<ul>
+ <li>A request is handled on its own goroutine, so handlers must be safe for concurrent use.</li>
+ <li>Don't use the package-level <code>http.HandleFunc</code>/<code>DefaultServeMux</code> in production: any imported package can register handlers on it.</li>
+ <li>Muxes nest: <code>mux.Handle("/person/", http.StripPrefix("/person", personMux))</code>.</li>
+</ul>
+<h4>Middleware</h4>
+<script type="text/x-go">func RequestTimer(h http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        start := time.Now()
+        h.ServeHTTP(w, r)                                  // call the next handler
+        slog.Info("request time", "path", r.URL.Path, "duration", time.Since(start))
+    })
+}
+func TerribleSecurityProvider(password string) func(http.Handler) http.Handler { ... } // configurable
+wrapped := RequestTimer(TerribleSecurityProvider("GOPHER")(mux))</script>
+<p>Middleware has the shape <code>func(http.Handler) http.Handler</code>. Chain it by nesting calls, or with <code>alice</code>. For more routing features use <code>chi</code> or <code>gorilla/mux</code>; full frameworks (Echo, Gin) exist, but the standard library often suffices.</p>
+<h4>ResponseController (Go 1.20)</h4>
+<p><code>rc := http.NewResponseController(w)</code> exposes optional abilities without type-asserting on the ResponseWriter (wrappers hide those): <code>rc.Flush()</code> streams partial output, and <code>rc.SetWriteDeadline</code>/<code>SetReadDeadline</code> adjust timeouts per request.</p>
+
+<h3>Structured logging (log/slog, Go 1.21)</h3>
+<script type="text/x-go">slog.Debug("debug log")                        // hidden by default (level Info)
+slog.Info("user logged in", "id", userID, "admin", true)   // alternating key/value
+
+options := &slog.HandlerOptions{Level: slog.LevelDebug}
+logger := slog.New(slog.NewJSONHandler(os.Stdout, options))   // or NewTextHandler
+logger.Debug("debug message", "id", 42)
+
+logger.LogAttrs(ctx, slog.LevelInfo, "faster, fewer allocs",  // typed attributes
+    slog.String("id", id), slog.Time("current_time", time.Now()))
+
+oldLogger := slog.NewLogLogger(logger.Handler(), slog.LevelInfo) // bridge to *log.Logger</script>
+<p>Structured logs are machine-parseable, so tools can filter and aggregate them. Prefer slog over <code>log</code> and over third-party loggers in new code.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Write a server that returns the current time in RFC 3339 format at <code>GET /</code>.</li>
+ <li>Add middleware that logs each request's IP address as JSON with slog.</li>
+ <li>If the request's <code>Accept</code> header is <code>application/json</code>, return the time as JSON with fields for day of week, day, month, year, hour, minute and second.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="13" id="done13"> I've finished chapter 13</label>
+</section>
+</div>
+<div class="col">
+<!-- ============ CH 14 ============ -->
+<section class="ch" id="ch14" data-ch="14">
+<div class="ch-h"><span class="ch-num">CH 14</span><span class="eyebrow">Book pp. 349–369</span></div>
+<h2>The context</h2>
+<p class="thesis">A <code>context.Context</code> carries request-scoped metadata, cancellation and deadlines through your call chain. Explicitly, as the first parameter.</p>
+
+<h3>What is the context?</h3>
+<script type="text/x-go">func logic(ctx context.Context, info string) (string, error) { ... }  // ctx is ALWAYS first, named ctx
+
+ctx := context.Background()     // root: in main, tests, top-level jobs
+ctx := context.TODO()           // placeholder while refactoring. Don't ship it.
+
+// HTTP: the server creates one per request
+func Middleware(h http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+        ctx := req.Context()
+        ctx = wrapContext(ctx)            // derive a new one
+        req = req.WithContext(ctx)        // requests are immutable-ish: copy with new ctx
+        h.ServeHTTP(w, req)
+    })
+}</script>
+<p>Contexts are <b>immutable</b>. Every <code>With…</code> function wraps the parent and returns a child, building a tree. Pass the context explicitly; never store it in a struct.</p>
+<div class="ex" data-ex="ctxTree"></div>
+
+<h3>Values</h3>
+<script type="text/x-go">type userKey int                       // UNEXPORTED key type → no collisions with other packages
+const key userKey = 1
+
+func ContextWithUser(ctx context.Context, user string) context.Context {
+    return context.WithValue(ctx, key, user)
+}
+func UserFromContext(ctx context.Context) (string, bool) {
+    user, ok := ctx.Value(key).(string)   // Value returns any → assert
+    return user, ok
+}</script>
+<ul>
+ <li>Lookup walks up the tree from child to parent, so it's linear, but chains are short.</li>
+ <li>Use values for <b>metadata that passes through</b> your code: request/trace IDs, the authenticated user, logging fields. <b>Don't</b> use them for ordinary parameters. Explicit parameters are clearer and type-checked.</li>
+ <li>The book's example: a middleware extracts a GUID from the request header into the context, the logger reads it, and the HTTP client middleware copies it into outgoing requests. Business logic never touches it.</li>
+</ul>
+
+<h3>Cancellation</h3>
+<script type="text/x-go">ctx, cancel := context.WithCancel(context.Background())
+defer cancel()                     // ALWAYS call cancel (go vet checks). Safe to call many times.
+
+ch := make(chan result, 2)
+go func() { ch <- callServer(ctx, "bad") }()   // on error → cancel()
+go func() { ch <- callServer(ctx, "good") }()
+// http.Client honors ctx: in-flight requests abort when cancel() runs
+
+select {
+case <-ctx.Done():                 // closed channel when cancelled
+    return ctx.Err()               // context.Canceled or context.DeadlineExceeded
+}
+
+ctx, cancelFunc := context.WithCancelCause(parent)   // Go 1.20
+cancelFunc(errors.New("bad input"))
+context.Cause(ctx)                 // → "bad input" (ctx.Err() is still Canceled)</script>
+<ul>
+ <li>Cancelling a context cancels <b>all its descendants</b>, never its parent.</li>
+ <li><code>context.AfterFunc(ctx, f)</code> (1.21) runs <code>f</code> after cancellation. <code>context.WithoutCancel(ctx)</code> keeps values but detaches from cancellation, for example for cleanup work that must finish.</li>
+</ul>
+
+<h3>Contexts with deadlines</h3>
+<script type="text/x-go">ctx, cancel := context.WithTimeout(parent, 2*time.Second)   // relative
+ctx, cancel := context.WithDeadline(parent, someTime)       // absolute
+defer cancel()
+deadline, ok := ctx.Deadline()</script>
+<p>A child can never outlive its parent: if the parent has 2 s left, a child asking for 3 s still ends at 2 s. Servers use this to bound total request time (e.g. via <code>http.TimeoutHandler</code>), and clients pass deadlines downstream so dependent calls stop when the caller gives up.</p>
+
+<h3>Context cancellation in your own code</h3>
+<script type="text/x-go">func longRunningComputation(ctx context.Context, data string) (string, error) {
+    for {
+        if err := context.Cause(ctx); err != nil {   // or ctx.Err(): cheap to check
+            return "", err
+        }
+        // ... one chunk of work ...
+    }
+}</script>
+<p>Most code just passes <code>ctx</code> through to things that already respect it (HTTP, database, gRPC). In your own long-running loops, check <code>ctx.Err()</code> periodically, or <code>select</code> on <code>ctx.Done()</code> when you're also waiting on channels.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Write middleware that creates a timeout context from a duration argument and passes it down. Test it with a slow handler.</li>
+ <li>Sum random numbers in a loop until the sum hits 1,234 or 2 seconds pass, using <code>WithTimeout</code>. Print the sum, the iteration count and why it stopped (<code>context.Cause</code>).</li>
+ <li>Given <code>Log(ctx, level, message)</code>, write middleware that reads a <code>?log_level=</code> query param into the context and make <code>Log</code> respect it.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="14" id="done14"> I've finished chapter 14</label>
+</section>
+
+<!-- ============ CH 15 ============ -->
+<section class="ch" id="ch15" data-ch="15">
+<div class="ch-h"><span class="ch-num">CH 15</span><span class="eyebrow">Book pp. 371–408</span></div>
+<h2>Writing tests</h2>
+<p class="thesis">Testing ships in the toolchain: unit tests, table tests, coverage, fuzzing, benchmarks, HTTP test servers and a race detector. No framework required.</p>
+
+<h3>The basics</h3>
+<script type="text/x-go">// adder.go
+func addNumbers(x, y int) int { return x + x }   // bug
+
+// adder_test.go  (same directory; excluded from normal builds)
+package adder
+import "testing"
+func Test_addNumbers(t *testing.T) {             // TestXxx(t *testing.T)
+    result := addNumbers(2, 3)
+    if result != 5 {
+        t.Error("incorrect result: expected 5, got", result)
+    }
+}</script>
+<script type="text/x-sh">go test ./...            # all packages
+go test -v -run TestFoo  # verbose; regex filter
+go test -count=1 ./...   # bypass the cache</script>
+
+<h3>Reporting test failures</h3>
+<p><code>t.Error</code>/<code>t.Errorf</code> mark the test failed and <b>keep going</b>. <code>t.Fatal</code>/<code>t.Fatalf</code> stop this test immediately. Use Fatal when later checks would be meaningless. <code>t.Helper()</code> in assertion helpers makes failures report the caller's line.</p>
+
+<h3>Setting up and tearing down</h3>
+<script type="text/x-go">var testTime time.Time
+func TestMain(m *testing.M) {          // once per PACKAGE
+    fmt.Println("Set up stuff for tests here")
+    testTime = time.Now()
+    exitVal := m.Run()
+    fmt.Println("Clean up stuff after tests here")
+    os.Exit(exitVal)
+}
+func createFile(t *testing.T) string {
+    f, _ := os.Create("tempFile")
+    t.Cleanup(func() { os.Remove(f.Name()) })   // per-test cleanup, runs LIFO
+    return f.Name()
+}
+dir := t.TempDir()                     // auto-deleted temp directory</script>
+
+<h3>Environment variables, sample data, caching</h3>
+<ul>
+ <li><code>t.Setenv("KEY", "val")</code> sets a variable for this test and restores it afterwards. (Not usable with <code>t.Parallel</code>.)</li>
+ <li>Put fixture files in a <code>testdata</code> directory. The go tool ignores it as a package. Tests run with the package directory as the working directory, so use relative paths.</li>
+ <li>Results are <b>cached</b> when neither code nor test data changed. <code>-count=1</code> forces a rerun.</li>
+</ul>
+
+<h3>Testing your public API</h3>
+<p>Use <code>package adder_test</code> (in the same directory) to test only exported identifiers, the black-box way, like a real user would. It can also break import cycles in tests.</p>
+
+<h3>go-cmp to compare results</h3>
+<script type="text/x-go">import "github.com/google/go-cmp/cmp"
+if diff := cmp.Diff(expected, result); diff != "" {
+    t.Error(diff)                       // a readable field-by-field diff
+}
+cmp.Diff(expected, result, cmp.Comparer(func(x, y Person) bool { return x.Name == y.Name }))</script>
+
+<h3>Running table tests</h3>
+<script type="text/x-go">data := []struct {
+    name     string
+    num1     int
+    num2     int
+    op       string
+    expected int
+    errMsg   string
+}{
+    {"addition", 2, 2, "+", 4, ""},
+    {"bad_op", 2, 2, "?", 0, `unknown operator ?`},
+    {"division_by_zero", 2, 0, "/", 0, `division by zero`},
+}
+for _, d := range data {
+    t.Run(d.name, func(t *testing.T) {        // subtest: go test -run TestDoMath/bad_op
+        result, err := DoMath(d.num1, d.num2, d.op)
+        if result != d.expected { t.Errorf("Expected %d, got %d", d.expected, result) }
+        var errMsg string
+        if err != nil { errMsg = err.Error() }
+        if errMsg != d.errMsg { t.Errorf("Expected error %q, got %q", d.errMsg, errMsg) }
+    })
+}</script>
+
+<h3>Running tests concurrently</h3>
+<p>Call <code>t.Parallel()</code> as the first line of a test or subtest to run it alongside other parallel tests. Only do it for tests that share no state. Before 1.22, table tests with <code>t.Parallel()</code> needed <code>d := d</code> to avoid the loop variable bug.</p>
+
+<h3>Checking your code coverage</h3>
+<script type="text/x-sh">go test -cover ./...
+go test -coverprofile=c.out && go tool cover -html=c.out   # highlights uncovered lines</script>
+<p><b>100% coverage doesn't mean bug-free.</b> In the book's example, full coverage still misses a bug. Coverage tells you what's untested, not what's correct.</p>
+
+<h3>Fuzzing</h3>
+<script type="text/x-go">func FuzzParseData(f *testing.F) {
+    testcases := [][]byte{[]byte("3\nhello\ngoodbye\ngreetings\n"), []byte("0\n")}
+    for _, tc := range testcases {
+        f.Add(tc)                                   // seed corpus
+    }
+    f.Fuzz(func(t *testing.T, in []byte) {           // fuzzer mutates inputs
+        r := bytes.NewReader(in)
+        out, err := ParseData(r)
+        if err != nil { t.Skip("handled error") }
+        roundTrip := ToData(out)                      // check an INVARIANT, e.g. round-tripping
+        rtr := bytes.NewReader(roundTrip)
+        out2, err := ParseData(rtr)
+        if diff := cmp.Diff(out, out2); diff != "" { t.Error(diff) }
+    })
+}</script>
+<script type="text/x-sh">go test -fuzz=FuzzParseData -fuzztime=60s</script>
+<p>Failing inputs are saved under <code>testdata/fuzz/FuzzParseData/</code> and replayed by every later <code>go test</code>. In the book's example, fuzzing finds an out-of-memory crash from a huge count line and a panic on invalid input, both missed by hand-written tests. Fuzz anything that parses untrusted input.</p>
+
+<h3>Using benchmarks</h3>
+<script type="text/x-go">var blackhole int                                // stop the compiler optimizing away the call
+func BenchmarkFileLen1(b *testing.B) {
+    for i := 0; i < b.N; i++ {                    // the framework picks b.N
+        result, err := FileLen("testdata/data.txt", 1)
+        if err != nil { b.Fatal(err) }
+        blackhole = result
+    }
+}
+// sub-benchmarks: for _, v := range []int{1,10,100,1000} { b.Run(fmt.Sprintf("FileLen-%d", v), ...) }</script>
+<script type="text/x-sh">go test -bench=. -benchmem     # ns/op, B/op, allocs/op</script>
+<p>Write the code clearly first, then benchmark the parts that are actually slow. In the book, reading a file 1 byte at a time is roughly a thousand times slower than with a larger buffer. Allocations show up in <code>allocs/op</code>.</p>
+
+<h3>Using stubs in Go</h3>
+<script type="text/x-go">type Entities interface {                 // a big interface you depend on
+    GetUser(id string) (User, error)
+    GetPets(userID string) ([]Pet, error)
+    // ... many more
+}
+type GetPetNamesStub struct { Entities }   // EMBED the interface: only implement what's needed
+func (ps GetPetNamesStub) GetPets(userID string) ([]Pet, error) { ... }
+// calling an unimplemented method panics (nil embedded) → tells you what to add
+
+type EntitiesStub struct {                 // or: one function field per method
+    getUser func(id string) (User, error)
+    getPets func(userID string) ([]Pet, error)
+}
+func (es EntitiesStub) GetPets(id string) ([]Pet, error) { return es.getPets(id) }
+// each table-test case supplies its own closure</script>
+<p>Implicit interfaces (ch. 7) make this possible: depend on interfaces, and swap in stubs in tests. Mock libraries (gomock, testify/mock) exist; stubs are usually enough.</p>
+
+<h3>Using httptest</h3>
+<script type="text/x-go">server := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+    // fake remote service: inspect req, write canned responses
+}))
+defer server.Close()
+rc := RemoteSolver{MathServerURL: server.URL, Client: server.Client()}
+
+rec := httptest.NewRecorder()                       // test a handler directly
+req := httptest.NewRequest(http.MethodGet, "/hello", nil)
+handler.ServeHTTP(rec, req)
+// rec.Code, rec.Body.String()</script>
+
+<h3>Integration tests and build tags</h3>
+<script type="text/x-go">//go:build integration
+package solver
+// go test -tags integration ./...     runs these too
+
+if testing.Short() { t.Skip("skipping in -short mode") }   // alternative: go test -short</script>
+
+<h3>Finding concurrency problems with the data race detector</h3>
+<script type="text/x-sh">go test -race ./...      # also: go build -race</script>
+<p>The race detector instruments memory access and reports unsynchronized concurrent reads and writes, with stack traces. It only finds races that actually happen during the run, so exercise concurrent paths in tests. Binaries run about 10× slower, so don't ship them, but run it in CI. Adding <code>time.Sleep</code> doesn't fix a race.</p>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Take a small web app (e.g. your ch. 13 time server) and write unit tests reaching 100% coverage of its logic. Use table tests, a stub for a dependency, and <code>httptest</code>.</li>
+ <li>Add shared mutable state, catch the race with <code>-race</code>, and fix it with a mutex.</li>
+ <li>Write a fuzz test for a parser in the app and fix whatever it finds.</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="15" id="done15"> I've finished chapter 15</label>
+</section>
+
+<!-- ============ CH 16 ============ -->
+<section class="ch" id="ch16" data-ch="16">
+<div class="ch-h"><span class="ch-num">CH 16</span><span class="eyebrow">Book pp. 409–438</span></div>
+<h2>Here be dragons: reflect, unsafe and cgo</h2>
+<p class="thesis">Escape hatches for what static types can't express: runtime type inspection, raw memory, and calling C. Powerful, slow or dangerous. Use them only at boundaries.</p>
+
+<h3>Reflection lets you work with types at runtime</h3>
+<p>The standard library uses it for <code>encoding/json</code>, <code>fmt</code>, <code>database/sql</code>, <code>text/template</code>, <code>errors.As</code> and <code>reflect.DeepEqual</code>. Typical needs: reading and writing data whose type is only known at runtime, struct tags, and checking whether an interface's value is nil.</p>
+
+<h3>Types, kinds and values</h3>
+<script type="text/x-go">vType := reflect.TypeOf(v)
+vType.Name()          // "Foo" ("" for slices, pointers... which have no name)
+vType.Kind()          // reflect.Struct, reflect.Pointer, reflect.Slice, reflect.Int ...
+vType.Elem()          // element type of pointer/slice/map/chan/array
+
+for i := 0; i < t.NumField(); i++ {          // struct fields
+    f := t.Field(i)
+    fmt.Println(f.Name, f.Type.Name(), f.Tag.Get("myTag"))
+}
+
+vValue := reflect.ValueOf(v)
+s := vValue.Interface().([]string)           // back to a normal value
+vValue.Int(); vValue.String(); vValue.Len()
+
+i := 10
+iv := reflect.ValueOf(&i)                    // to SET, pass a POINTER...
+ivv := iv.Elem()                             // ...and dereference
+ivv.SetInt(20)                               // i == 20. CanSet() reports settability</script>
+<p><b>Type</b> is the declared type. <b>Kind</b> is what it's made of (struct, slice, int…). Calling a method that doesn't fit the kind, like <code>NumField</code> on a slice, panics. Check <code>Kind()</code> first.</p>
+
+<h3>Make new values</h3>
+<script type="text/x-go">var stringType = reflect.TypeOf((*string)(nil)).Elem()   // get a Type without a value
+ssv := reflect.MakeSlice(reflect.TypeOf([]string(nil)), 0, 10)
+sv := reflect.New(stringType).Elem()      // like new(): returns a pointer Value
+sv.SetString("hello")
+ssv = reflect.Append(ssv, sv)
+// also: MakeMap, MakeChan, MakeFunc</script>
+
+<h3>Use reflection to check if an interface's value is nil</h3>
+<script type="text/x-go">func hasNoValue(i any) bool {
+    iv := reflect.ValueOf(i)
+    if !iv.IsValid() { return true }      // the interface itself is nil
+    switch iv.Kind() {
+    case reflect.Pointer, reflect.Slice, reflect.Map, reflect.Func, reflect.Interface:
+        return iv.IsNil()                 // IsNil panics on other kinds
+    default:
+        return false
+    }
+}</script>
+
+<h3>Use reflection to write a data marshaler</h3>
+<p>The book builds a CSV ⇄ <code>[]struct</code> marshaler. It checks that the argument is a slice of structs, reads each field's <code>csv:"name"</code> tag to map columns to fields, then switches on each field's <code>Kind()</code> to convert strings with <code>strconv</code> and <code>SetInt</code>/<code>SetString</code>/<code>SetBool</code>. This is the same machinery <code>encoding/json</code> uses.</p>
+
+<h3>Build functions with reflection</h3>
+<script type="text/x-go">func MakeTimedFunction(f any) any {
+    ft := reflect.TypeOf(f)
+    fv := reflect.ValueOf(f)
+    wrapper := reflect.MakeFunc(ft, func(in []reflect.Value) []reflect.Value {
+        start := time.Now()
+        out := fv.Call(in)
+        fmt.Println(time.Since(start))
+        return out
+    })
+    return wrapper.Interface()
+}
+timed := MakeTimedFunction(timeMe).(func(int) int)</script>
+<p>Good for generic cross-cutting wrappers (timing, logging). Don't overdo it: it makes data flow hard to follow.</p>
+
+<h3>You can build structs with reflection, but don't</h3>
+<p><code>reflect.StructOf</code> creates struct types at runtime. It's rarely justified (memoizing with a map key made of several values is one niche use). You can only use such types through reflection.</p>
+
+<h3>Reflection can't make methods</h3>
+<p>You can't add methods to types at runtime, so you can't build a type that implements an interface dynamically.</p>
+
+<h3>Use reflection only if it's worthwhile</h3>
+<p>Reflection is much slower and allocates more. The book's benchmark of a reflective filter vs a plain loop shows a gap of more than an order of magnitude. Errors become runtime panics instead of compile errors. Generics now cover many former uses. Use it to deal with data at the edges of your program: marshaling, ORMs, templates.</p>
+
+<h3>unsafe is unsafe</h3>
+<p><code>unsafe.Pointer</code> converts between any pointer types and <code>uintptr</code>. Two legal patterns: convert between pointer types of the same memory layout, and do pointer arithmetic with <code>uintptr</code> in a <b>single expression</b>. A <code>uintptr</code> stored in a variable isn't tracked by the GC, so the object may move or vanish.</p>
+
+<h3>Using Sizeof and Offsetof</h3>
+<script type="text/x-go">type BoolInt struct { b bool; i int64 }        // 1 + 7 padding + 8 = 16 bytes
+type IntBool struct { i int64; b bool }        // 8 + 1 + 7 padding = 16
+type BoolIntBool struct { b bool; i int64; b2 bool }   // 24 bytes!
+type BoolBoolInt struct { b, b2 bool; i int64 }        // 16 bytes
+unsafe.Sizeof(BoolIntBool{}); unsafe.Offsetof(x.i); unsafe.Alignof(x.i)</script>
+<p>Fields are <b>aligned</b> to their size, and the compiler adds padding. Ordering fields from largest to smallest can shrink structs, which matters for large slices of them. Measure before reordering.</p>
+
+<h3>Using unsafe to convert external binary data</h3>
+<script type="text/x-go">const dataSize = unsafe.Sizeof(Data{})
+func DataFromBytesUnsafe(b [dataSize]byte) Data {
+    data := *(*Data)(unsafe.Pointer(&b))        // reinterpret the bytes as a struct
+    if isLE { data.Value = bits.ReverseBytes32(data.Value) }   // fix network byte order
+    return data
+}
+// Go 1.20+: unsafe.Slice(ptr, len), unsafe.SliceData(s), unsafe.String(ptr, len), unsafe.StringData(str)</script>
+<p>This can be 2–2.5× faster than <code>encoding/binary</code>, but it's tied to your CPU's byte order and struct layout. Use it only when profiling shows decoding is the bottleneck.</p>
+
+<h3>Accessing unexported fields</h3>
+<p>Reflection plus <code>unsafe.Pointer(v.Field(i).UnsafeAddr())</code> can read or write private fields of another package's struct. Treat it as a last resort, for example working around a library you can't change.</p>
+
+<h3>Using unsafe tools</h3>
+<p><code>go vet</code> flags misuse of <code>unsafe.Pointer</code>. Building or testing with <code>-gcflags=-d=checkptr</code> adds runtime checks for invalid pointer conversions (it's on automatically with <code>-race</code>).</p>
+
+<h3>Cgo is for integration, not performance</h3>
+<script type="text/x-go">package main
+/*
+    #cgo LDFLAGS: -lm
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <math.h>
+    int add(int a, int b) { return a + b; }
+*/
+import "C"          // must directly follow the C comment
+func main() {
+    sum := C.add(3, 2)                          // C types: C.int, C.double, C.char...
+    fmt.Println(sum, C.sqrt(100))
+    cs := C.CString("hi"); defer C.free(unsafe.Pointer(cs))  // you manage C memory
+}
+//export doubler     ← expose a Go function to C</script>
+<ul>
+ <li>Every call crosses the Go↔C boundary at roughly 40 ns, so it's slower than Go for small calls. Cgo also slows builds and breaks easy cross-compiling.</li>
+ <li>C can't keep Go pointers after a call returns. Use <code>runtime/cgo.Handle</code> to pass references to Go values.</li>
+ <li>Use cgo when you must call an existing C library (SQLite, system APIs). Prefer a pure-Go port when one exists.</li>
+</ul>
+<div class="practice"><h4>Practice</h4><ol>
+ <li>Write a struct validator: fields tagged <code>minStrlen:"5"</code> are checked with reflection, and errors for every short field are returned via <code>errors.Join</code>.</li>
+ <li>Print <code>unsafe.Sizeof</code>/<code>Offsetof</code> for an ordering-sensitive struct, reorder the fields to minimize size, and print again.</li>
+ <li>Call a small C calculator library from Go with cgo (book repo: <code>ch16/sample_code/mini_calc</code>).</li>
+</ol></div>
+<label class="done-row"><input type="checkbox" data-done="16" id="done16"> I've finished chapter 16</label>
+</section>
+
+<section class="ch" id="next">
+<div class="ch-h"><span class="ch-num">NEXT</span></div>
+<h2>From "read the book" to proficient</h2>
+<div class="grid2">
+ <div class="card"><h4>Build 3 real things</h4><p>A CLI tool (flags, files, errors), an HTTP+JSON service with a database (context, middleware, slog, tests), and a concurrent worker pipeline (errgroup, backpressure, graceful shutdown).</p></div>
+ <div class="card"><h4>Read idiomatic code</h4><p>The standard library source (<code>net/http</code>, <code>io</code>, <code>strings</code>), Effective Go, Go Code Review Comments, and the Go blog posts on errors, slices and context.</p></div>
+ <div class="card"><h4>Lint in CI from day one</h4><p><code>gofmt</code>, <code>go vet</code>, <code>staticcheck</code>, <code>govulncheck</code>, <code>go test -race</code>. Read every warning until you understand it.</p></div>
+ <div class="card"><h4>Self-check questions</h4><p>Why can <code>append</code> on a subslice corrupt data? When is an error non-nil but holds nil? Who closes a channel? Why should a library never return an interface?</p></div>
+</div>
+<div class="call"><b class="t">The idioms in one list</b>
+<ul>
+ <li>Make zero values useful. Prefer <code>:=</code> in functions and <code>var</code> for intentional zero values.</li>
+ <li>Return <code>error</code> last; wrap with <code>%w</code>; check with <code>errors.Is</code>/<code>As</code>; return a literal <code>nil</code>.</li>
+ <li>Accept interfaces, return structs. Keep interfaces small and declared by the consumer.</li>
+ <li>Composition through embedding, not inheritance. Pointers only for mutation or large values.</li>
+ <li>Keep APIs concurrency-free. Every goroutine needs an exit. The writer closes the channel. <code>ctx</code> is the first parameter.</li>
+ <li>Use generics for containers and algorithms, not as a replacement for interfaces.</li>
+ <li>Table tests, fuzz parsers, benchmark before optimizing, and run <code>-race</code> in CI.</li>
+</ul></div>
+</section>
+</div>
+</main>
+</div>
+<style>
+.a.code{justify-content:flex-start;text-align:left;white-space:pre;border-color:transparent;background:transparent;font-size:13px;border-radius:5px}
+.a.code.acc{background:var(--accent-soft);border-color:var(--accent)}
+.a.sm{font-size:12.5px}
+.ex-view{overflow-x:auto}
+.ex-sizer{position:relative}
+.arrh{fill:var(--muted)} .arrh.acc{fill:var(--accent)} .arrh.bad{fill:var(--bad)} .arrh.good{fill:var(--good)}
+</style>
+<script>window.Prism={manual:true};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-go.min.js"></script>
+<script>
+/* ---------- code blocks ---------- */
+document.querySelectorAll('script[type="text/x-go"],script[type="text/x-sh"]').forEach(function(s){
+  var pre=document.createElement('pre'),code=document.createElement('code'),isGo=s.type==='text/x-go';
+  code.className=isGo?'language-go':'language-none';
+  code.textContent=s.textContent.replace(/^\n/,'').replace(/\s+$/,'');
+  pre.appendChild(code);s.replaceWith(pre);
+  if(isGo&&window.Prism&&Prism.languages.go){try{Prism.highlightElement(code)}catch(e){}}
+});
+
+/* ---------- explainer engine ---------- */
+var B=function(x,y,w,h,t,c,op){return{x:x,y:y,w:w,h:h,t:t,c:c||'',op:op===undefined?1:op}};
+var A=function(x1,y1,x2,y2,c,b,op){return{k:'arrow',x1:x1,y1:y1,x2:x2,y2:y2,c:c||'',b:b||0,op:op===undefined?1:op}};
+var NUM=['x','y','w','h','op','x1','y1','x2','y2','b'];
+var SPECS={};
+var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function merge(a,b){var o={},k;for(k in a)o[k]=Object.assign({},a[k]);for(k in b)o[k]=Object.assign({},o[k]||{},b[k]);return o}
+function each(ids,fn){var o={};ids.forEach(function(id,i){o[id]=fn(i,id)});return o}
+function join(){var o={};for(var i=0;i<arguments.length;i++)Object.assign(o,arguments[i]);return o}
+
+function buildEx(root,spec){
+  root.innerHTML='<div class="ex-head"><b></b><span>Animated explainer</span></div>'+
+   '<div class="ex-view"><div class="ex-sizer"><div class="ex-stage"><svg xmlns="http://www.w3.org/2000/svg"></svg></div></div></div>'+
+   '<div class="ex-code"></div><div class="ex-say" aria-live="polite"></div>'+
+   '<div class="ex-ctl"><button class="prev" type="button">◀ Back</button><button class="play" type="button">▶ Play</button><button class="next" type="button">Next ▶</button><div class="ex-dots"></div></div>';
+  root.querySelector('.ex-head b').textContent=spec.title;
+  var view=root.querySelector('.ex-view'),sizer=root.querySelector('.ex-sizer'),stage=root.querySelector('.ex-stage'),svg=stage.querySelector('svg');
+  var codeEl=root.querySelector('.ex-code'),sayEl=root.querySelector('.ex-say'),dots=root.querySelector('.ex-dots');
+  var bPrev=root.querySelector('.prev'),bNext=root.querySelector('.next'),bPlay=root.querySelector('.play');
+  stage.style.height=spec.h+'px';svg.setAttribute('width',640);svg.setAttribute('height',spec.h);
+  var states=[],cur=merge(spec.actors,{});
+  spec.steps.forEach(function(s){cur=merge(cur,s.set||{});states.push(cur)});
+  var els={},shown={};
+  Object.keys(spec.actors).forEach(function(id){
+    var a=spec.actors[id];
+    if(a.k==='arrow'){
+      var g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      var hd=document.createElementNS('http://www.w3.org/2000/svg','path');
+      g.appendChild(p);g.appendChild(hd);svg.appendChild(g);els[id]={g:g,p:p,hd:hd,arrow:true};
+    }else{var d=document.createElement('div');d.className='a';stage.insertBefore(d,svg);els[id]={d:d}}
+  });
+  function paint(id,p){
+    var e=els[id];
+    if(e.arrow){
+      var x1=p.x1,y1=p.y1,x2=p.x2,y2=p.y2,mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;
+      var nx=-dy/L,ny=dx/L,cx=mx+nx*p.b,cy=my+ny*p.b;
+      var tx=x2-cx,ty=y2-cy,tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+      var ex=x2-tx*7,ey=y2-ty*7;
+      e.p.setAttribute('d','M'+x1+' '+y1+' Q'+cx+' '+cy+' '+ex+' '+ey);
+      var bx=x2-tx*10,by=y2-ty*10;
+      e.hd.setAttribute('d','M'+x2+' '+y2+' L'+(bx-ty*5)+' '+(by+tx*5)+' L'+(bx+ty*5)+' '+(by-tx*5)+'Z');
+      e.g.setAttribute('opacity',p.op);
+    }else{
+      var s=e.d.style;s.left=p.x+'px';s.top=p.y+'px';s.width=p.w+'px';s.height=p.h+'px';s.opacity=p.op;
+      s.visibility=p.op<0.02?'hidden':'visible';
+    }
+  }
+  function applyStatic(id,p){
+    var e=els[id];
+    if(e.arrow){var cl=p.c||'';e.p.setAttribute('class','arr '+cl);e.hd.setAttribute('class','arrh '+cl);}
+    else{if(e.d._t!==p.t){e.d.textContent=p.t==null?'':p.t;e.d._t=p.t}e.d.className='a '+(p.c||'')}
+  }
+  var idx=0,raf=0,timer=0;
+  spec.steps.forEach(function(_,i){var d=document.createElement('i');d.title='Step '+(i+1);d.addEventListener('click',function(){stop();go(i)});dots.appendChild(d)});
+  function go(i,instant){
+    idx=Math.max(0,Math.min(states.length-1,i));
+    var target=states[idx],from={},ids=Object.keys(target);
+    ids.forEach(function(id){applyStatic(id,target[id]);from[id]=Object.assign({},shown[id]||target[id])});
+    cancelAnimationFrame(raf);
+    var t0=performance.now(),dur=(instant||REDUCE)?0:560;
+    (function frame(now){
+      var k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      ids.forEach(function(id){var f=from[id],t=target[id],p=Object.assign({},t);
+        NUM.forEach(function(n){if(t[n]!==undefined&&f[n]!==undefined)p[n]=f[n]+(t[n]-f[n])*e});
+        shown[id]=p;paint(id,p)});
+      if(k<1)raf=requestAnimationFrame(frame);
+    })(t0);
+    var st=spec.steps[idx];
+    codeEl.textContent=st.code||'';codeEl.hidden=!st.code;sayEl.textContent=st.say||'';
+    [].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===idx)});
+    bPrev.disabled=idx===0;bNext.textContent=idx===states.length-1?'↺ Restart':'Next ▶';
+  }
+  function stop(){clearInterval(timer);timer=0;bPlay.textContent='▶ Play'}
+  bPrev.addEventListener('click',function(){stop();go(idx-1)});
+  bNext.addEventListener('click',function(){stop();go(idx===states.length-1?0:idx+1)});
+  bPlay.addEventListener('click',function(){
+    if(timer){stop();return}
+    if(idx===states.length-1)go(0);
+    bPlay.textContent='❚❚ Pause';
+    timer=setInterval(function(){if(idx>=states.length-1){stop();return}go(idx+1)},2900);
+  });
+  function fit(){var w=view.clientWidth,s=Math.max(0.7,Math.min(1.25,w/640));
+    stage.style.transform='scale('+s+')';sizer.style.width=(640*s)+'px';sizer.style.height=(spec.h*s)+'px'}
+  fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);else addEventListener('resize',fit);
+  go(0,true);
+}
+
+/* ---------- specs ---------- */
+SPECS.sliceAppend={title:'append: in place until capacity runs out',h:230,
+ actors:join(
+  {lab1:B(250,8,320,24,'backing array · cap 4','txt'),hdr:B(20,36,170,56,'x\nlen 3 · cap 4','acc'),p:A(190,64,248,64,'acc')},
+  each(['a0','a1','a2','a3'],function(i){return B(250+i*62,40,56,48,i<3?'0':'',i<3?'acc':'ghost')}),
+  {lab2:B(130,128,380,24,'new backing array · cap 8','txt',0)},
+  each(['b0','b1','b2','b3','b4','b5','b6','b7'],function(i){return B(130+i*60,158,54,48,'','ghost',0)})),
+ steps:[
+  {code:'x := make([]int, 3, 4)',say:'make allocates a backing array of 4 ints. The slice header points at it: length 3 (three usable zeros), capacity 4 (one spare slot).'},
+  {code:'x = append(x, 10)',say:'There is room (len < cap), so append writes into the existing array and bumps len. No allocation.',set:{a3:{t:'10',c:'good'},hdr:{t:'x\nlen 4 · cap 4'}}},
+  {code:'x = append(x, 20)',say:'Now len == cap. append must allocate a new, larger array. Small slices double their capacity.',set:join({lab2:{op:1},a0:{c:'warn'},a1:{c:'warn'},a2:{c:'warn'},a3:{c:'warn'}},each(['b0','b1','b2','b3','b4','b5','b6','b7'],function(){return{op:1}}))},
+  {code:'x = append(x, 20)   // copying…',say:'It copies the existing elements into the new array.',set:each(['b0','b1','b2','b3'],function(i){return{t:['0','0','0','10'][i],c:'acc'}})},
+  {code:'x = append(x, 20)   // done',say:'Then it writes 20 and returns a new header pointing at the new array. That is why you must write x = append(x, …). The old array becomes garbage once nothing points to it.',
+   set:join({b4:{t:'20',c:'good'},hdr:{t:'x\nlen 5 · cap 8'},p:{x1:105,y1:92,x2:157,y2:156,b:0},lab1:{t:'old array: garbage once unreferenced'}},each(['a0','a1','a2','a3'],function(){return{c:'ghost',op:.45}}))}
+ ]};
+
+SPECS.sliceShare={title:'Subslices share memory, and append can clobber the parent',h:260,
+ actors:join(
+  {lab:B(250,76,256,22,'one shared backing array','txt'),hx:B(20,30,170,54,'x\nlen 4 · cap 4','acc'),px:A(190,57,279,102,'acc',-20)},
+  each(['c0','c1','c2','c3'],function(i){return B(250+i*64,104,58,48,'abcd'[i],'')}),
+  {hy:B(20,176,170,54,'y := x[:2]\nlen 2 · cap 4','warn',0),py:A(190,203,279,154,'',20,0)},
+  each(['n0','n1','n2'],function(i){return B(330+i*64,196,58,48,'abz'[i],'good',0)})),
+ steps:[
+  {code:'x := []string{"a", "b", "c", "d"}',say:'One backing array of 4 strings, one slice header.'},
+  {code:'y := x[:2]',say:'Slicing does not copy. y points into the same array with len 2, and its capacity runs to the end of x\'s array: cap 4.',set:{hy:{op:1},py:{op:1},c0:{c:'warn'},c1:{c:'warn'}}},
+  {code:'y = append(y, "z")',say:'y has spare capacity, so append writes into slot 2, which x also owns. x is now [a b z d] and nothing warned you.',set:{c2:{t:'z',c:'bad'},hy:{t:'y\nlen 3 · cap 4',c:'bad'}}},
+  {code:'y := x[:2:2]   // full slice expression',say:'The fix: a full slice expression [low:high:max] limits y\'s capacity to 2.',set:{c2:{t:'c',c:''},hy:{t:'y := x[:2:2]\nlen 2 · cap 2',c:'warn'}}},
+  {code:'y = append(y, "z")',say:'With no spare capacity, append has to allocate a new array for y. x stays [a b c d].',set:{n0:{op:1},n1:{op:1},n2:{op:1},py:{x2:328,y2:220,b:12,c:'good'},hy:{t:'y\nlen 3 · cap 4',c:'good'},c0:{c:''},c1:{c:''}}}
+ ]};
+
+(function(){
+ var bytes=['68','C3','A9','F0','9F','99','82','21'],bid=bytes.map(function(_,i){return'b'+i});
+ var chars={ch0:B(24,36,66,44,'h',''),ch1:B(98,36,140,44,'é',''),ch2:B(246,36,288,44,'🙂',''),ch3:B(542,36,66,44,'!','')};
+ var groups=[[0],[1,2],[3,4,5,6],[7]];
+ function mark(gi,cls,prev){var o={};groups.forEach(function(g,k){var c=k===gi?cls:(prev&&k<gi?'acc':'');o['ch'+k]={c:c};g.forEach(function(b){o['b'+b]={c:c}})});return o}
+ SPECS.strings={title:'A string is bytes; range decodes runes',h:200,
+  actors:join(chars,each(bid,function(i){return B(24+i*74,104,66,44,'0x'+bytes[i],'sm')}),each(bytes.map(function(_,i){return'i'+i}),function(i){return B(24+i*74,152,66,20,'['+i+']','txt')})),
+  steps:[
+   {code:'s := "hé🙂!"',say:'You see 4 characters. Go stores 8 UTF-8 bytes: h takes 1 byte, é takes 2, 🙂 takes 4, ! takes 1.'},
+   {code:'len(s)   // 8',say:'len counts bytes, not characters.',set:each(bid,function(){return{c:'sm acc'}})},
+   {code:'s[1]     // 195 (0xC3): a byte',say:'Indexing returns a single byte, here the first half of é. It isn\'t a character.',set:join(each(bid,function(){return{c:'sm'}}),{b1:{c:'sm warn'},ch1:{c:'warn'}})},
+   {code:'s[2:4]   // "\\xa9\\xf0": broken UTF-8',say:'Slicing also uses byte offsets. s[2:4] cuts é and 🙂 in half and produces invalid UTF-8.',set:join(each(bid,function(){return{c:'sm'}}),{b2:{c:'sm bad'},b3:{c:'sm bad'},ch1:{c:'bad'},ch2:{c:'bad'}})},
+   {code:"for i, r := range s   →  i=0  r='h'",say:'for-range decodes one rune at a time and gives you the byte offset where it starts.',set:fix(mark(0,'good'))},
+   {code:"→  i=1  r='é'",say:'é starts at byte 1 and uses bytes 1 and 2.',set:fix(mark(1,'good',1))},
+   {code:"→  i=3  r='🙂'",say:'The next rune starts at byte 3, so offset 2 is skipped.',set:fix(mark(2,'good',1))},
+   {code:"→  i=7  r='!'",say:'Offsets 0, 1, 3, 7. To count characters use utf8.RuneCountInString(s) (4). []rune(s) gives a 4-element slice.',set:fix(mark(3,'good',1))}
+  ]};
+ function fix(o){for(var k in o){if(k[0]==='b')o[k].c=('sm '+o[k].c).trim()}return o}
+})();
+
+SPECS.closure={title:'Closures capture variables, which outlive the function',h:240,
+ actors:{main:B(20,16,260,208,'main','frame'),c1:B(40,56,220,44,'c1 := makeCounter()','',0),c2:B(40,120,220,44,'c2 := makeCounter()','',0),
+  mc:B(340,16,280,96,'makeCounter() frame','frame acc'),heap:B(340,128,280,96,'heap','frame',0),
+  cnt1:B(360,52,120,44,'count = 0','acc'),cnt2:B(490,166,116,44,'count = 0','acc',0),
+  a1:A(260,78,358,186,'acc',-20,0),a2:A(260,142,488,190,'acc',24,0)},
+ steps:[
+  {code:'func makeCounter() func() int {\n    count := 0\n    return func() int { count++; return count }\n}',say:'makeCounter declares a local variable count and returns a closure that uses it.'},
+  {code:'c1 := makeCounter()',say:'makeCounter has returned, but the closure still refers to count. The compiler sees this, so count escapes to the heap and lives as long as the closure does.',set:{mc:{op:0},heap:{op:1},cnt1:{x:360,y:166},c1:{op:1},a1:{op:1}}},
+  {code:'c1()   // 1',say:'Each call updates the captured variable itself, not a copy.',set:{cnt1:{t:'count = 1',c:'good'}}},
+  {code:'c1()   // 2',say:'The state persists between calls.',set:{cnt1:{t:'count = 2'}}},
+  {code:'c2 := makeCounter()',say:'Calling makeCounter again creates a new count. Every closure gets its own captured variables.',set:{cnt1:{c:'acc'},cnt2:{op:1},c2:{op:1},a2:{op:1}}},
+  {code:'c2()   // 1\nc1()   // 3',say:'The two counters are independent. This is how closures carry state without globals.',set:{cnt2:{t:'count = 1',c:'good'},cnt1:{t:'count = 3',c:'good'}}}
+ ]};
+
+(function(){
+ var L=['func example() {','    x := 1','    defer fmt.Println("A", x)','    x = 2','    defer fmt.Println("B", x)','    defer func() { fmt.Println("C", x) }()','    x = 3','}  // return'];
+ var ids=L.map(function(_,i){return'l'+i});
+ function hl(n,extra){return join(each(ids,function(i){return{c:'code'+(i===n?' acc':'')}}),extra||{})}
+ SPECS.defer={title:'defer: arguments now, calls later, last in first out',h:290,
+  actors:join(each(ids,function(i){return B(16,14+i*28,350,26,L[i],'code')}),
+   {stack:B(384,14,240,216,'defer stack','frame'),s1:B(398,178,212,40,'Println("A", 1)','acc',0),s2:B(398,132,212,40,'Println("B", 2)','acc',0),s3:B(398,86,212,40,'func(){ …x… }','warn',0),out:B(16,244,608,38,'output:','')}),
+  steps:[
+   {code:'x := 1',say:'x starts at 1.',set:hl(1)},
+   {code:'defer fmt.Println("A", x)',say:'defer evaluates the arguments right now, while x is 1, and pushes the call onto this function\'s defer stack.',set:hl(2,{s1:{op:1}})},
+   {code:'x = 2',say:'Changing x later doesn\'t affect the frozen argument.',set:hl(3)},
+   {code:'defer fmt.Println("B", x)',say:'The second deferred call captures x = 2 and goes on top of the stack.',set:hl(4,{s2:{op:1}})},
+   {code:'defer func() { fmt.Println("C", x) }()',say:'A deferred closure takes no arguments, so nothing is frozen. It will read x when it finally runs.',set:hl(5,{s3:{op:1}})},
+   {code:'x = 3',say:'x is now 3.',set:hl(6)},
+   {code:'return',say:'When the function returns, deferred calls run in reverse order. The closure runs first and reads x = 3.',set:hl(7,{s3:{op:0,y:30},out:{t:'output:   C 3'}})},
+   {code:'return  (continuing)',say:'Next comes B, with its argument frozen at 2.',set:hl(7,{s2:{op:0,y:30},out:{t:'output:   C 3   B 2'}})},
+   {code:'return  (done)',say:'Then A, frozen at 1. Output: C 3, B 2, A 1.',set:hl(7,{s1:{op:0,y:30},out:{t:'output:   C 3   B 2   A 1',c:'good'}})}
+  ]};
+})();
+
+SPECS.callByValue={title:'Call by value: what a function can and can\'t change',h:290,
+ actors:{main:B(16,14,200,170,'main','frame'),mp:B(26,44,180,34,'p {Name: "Bo"}','sm'),ms:B(26,88,180,34,'s {ptr, len 3, cap 3}','sm'),mm:B(26,132,180,34,'m → map','sm'),
+  heap:B(240,14,160,262,'heap','frame'),arr:B(252,80,136,40,'[1 2 3]','sm'),hm:B(252,140,136,40,'map {}','sm'),arrN:B(252,214,136,40,'[99 2 3 4]','sm good',0),
+  fn:B(424,14,200,170,'modify(p, s, m)','frame acc',0),fp:B(434,44,180,34,'p {Name: "Bo"}','sm',0),fs:B(434,88,180,34,'s {ptr, len 3, cap 3}','sm',0),fm:B(434,132,180,34,'m → map','sm',0),
+  ams:A(206,105,250,100,'',0),amm:A(206,149,250,160,'',0),afs:A(434,105,390,100,'acc',0,0),afm:A(434,149,390,160,'acc',0,0)},
+ steps:[
+  {code:'p := Person{Name: "Bo"}; s := []int{1, 2, 3}; m := map[string]int{}',say:'main has a struct, a slice and a map. The slice header and the map value both point at data on the heap.'},
+  {code:'modify(p, s, m)',say:'Go copies every argument. The struct is copied whole. The slice copies its 3-field header, and the map copies its pointer. Both copies point at the same heap data.',set:{fn:{op:1},fp:{op:1},fs:{op:1},fm:{op:1},afs:{op:1},afm:{op:1}}},
+  {code:'p.Name = "X"   // inside modify',say:'Changing the struct copy has no effect on main\'s p.',set:{fp:{t:'p {Name: "X"}',c:'sm warn'}}},
+  {code:'s[0] = 99',say:'Writing an element goes through the shared pointer, so main sees 99 as well.',set:{arr:{t:'[99 2 3]',c:'sm good'}}},
+  {code:'s = append(s, 4)',say:'There\'s no spare capacity, so append makes a new array, and only modify\'s header changes. main\'s s still has len 3.',set:{arrN:{op:1},fs:{t:'s {ptr\', len 4, cap 6}',c:'sm warn'},afs:{x2:390,y2:234,b:-14}}},
+  {code:'m["k"] = 1',say:'A map write goes through the shared pointer, so main sees it. That\'s why maps behave like references.',set:{hm:{t:'map {k: 1}',c:'sm good'}}},
+  {code:'// back in main',say:'Result: p is unchanged, s[0] = 99 is visible, the append isn\'t (len is still 3), and the map entry is visible.',set:{fn:{op:0},fp:{op:0},fs:{op:0},fm:{op:0},afs:{op:0},afm:{op:0},mp:{c:'sm acc'},ms:{t:'s (len 3) → [99 2 3]',c:'sm acc'},mm:{c:'sm acc'}}}
+ ]};
+
+SPECS.escape={title:'Stack, heap and escape analysis',h:270,
+ actors:{stack:B(16,14,290,246,'goroutine stack','frame'),heapF:B(334,14,290,246,'heap (GC-managed)','frame'),
+  fMain:B(30,196,262,50,'main()',''),fA:B(30,136,262,50,'makeValue()\nv := Person{…}','acc',0),fB:B(30,136,262,50,'makePtr()\np := &Person{…}','acc',0),
+  hobj:B(380,120,200,50,'Person{…}','warn',0),aB:A(292,161,378,145,'acc',0,0),aM:A(292,221,378,158,'acc',-12,0)},
+ steps:[
+  {code:'func main() { … }',say:'Each goroutine has its own stack. A call pushes a frame and a return pops it. Stack allocation is just moving a pointer, and the GC never touches it.'},
+  {code:'a := makeValue()',say:'v has a known size and doesn\'t outlive the call, so it lives in makeValue\'s frame.',set:{fA:{op:1}}},
+  {code:'// makeValue returns',say:'Returning copies the value into main\'s frame, and the callee\'s frame disappears. No garbage is created.',set:{fA:{op:0,y:100},fMain:{t:'main()\na Person (copied in)'}}},
+  {code:'b := makePtr()',say:'This function returns a pointer to its local value, which must outlive the frame. Escape analysis moves the value to the heap.',set:{fB:{op:1},hobj:{op:1},aB:{op:1}}},
+  {code:'// makePtr returns',say:'main now holds a pointer into the heap. go build -gcflags="-m" reports this as "escapes to heap".',set:{fB:{op:0,y:100},aB:{op:0},aM:{op:1},fMain:{t:'main()\na Person · b *Person'}}},
+  {code:'b = nil',say:'Once nothing points to it, the value is garbage. The GC has to find it and free it later.',set:{aM:{op:0},hobj:{t:'Person{…}\nunreachable',c:'bad'},fMain:{t:'main()\na Person · b nil'}}},
+  {code:'// GC cycle',say:'Swept. Fewer heap allocations means less GC work. Prefer values, and contiguous slices of structs over slices of pointers.',set:{hobj:{op:0}}}
+ ]};
+
+SPECS.embedding={title:'Embedding is not inheritance',h:260,
+ actors:{outer:B(16,16,370,228,'Outer { Inner; S string }','frame'),inner:B(34,50,334,176,'Inner (embedded)','frame acc'),
+  inD:B(54,86,294,44,'Inner.Double()\nreturn i.IntPrinter(i.A * 2)','sm'),inP:B(54,166,294,40,'Inner.IntPrinter(v) → "Inner: 20"','sm'),
+  outP:B(410,40,214,48,'Outer.IntPrinter(v)\n→ "Outer: 20"','sm'),call:B(410,160,214,48,'o.Double()','acc'),
+  aC:A(410,184,350,110,'acc',-20,0),aI:A(200,130,200,164,'good',0,0)},
+ steps:[
+  {code:'o := Outer{Inner: Inner{A: 10}, S: "Hello"}',say:'Outer embeds Inner, so Inner\'s fields and methods are promoted: o.A and o.Double() both work. Outer also defines its own IntPrinter.'},
+  {code:'o.Double()',say:'o.Double() is shorthand for o.Inner.Double(). The receiver is the Inner value, not o.',set:{aC:{op:1},inD:{c:'sm acc'}}},
+  {code:'// inside Double: i.IntPrinter(20)',say:'Inside Double, i has type Inner, so i.IntPrinter resolves to Inner\'s method at compile time.',set:{aI:{op:1},inP:{c:'sm good'}}},
+  {code:'// result: "Inner: 20"',say:'Outer.IntPrinter is never called. There\'s no virtual dispatch: the embedded value doesn\'t know it is inside an Outer.',set:{outP:{c:'sm bad',t:'Outer.IntPrinter(v)\nnot called'}}},
+  {code:'o.IntPrinter(20)',say:'Called directly on o, Outer\'s method wins: an outer method shadows the promoted one. Reach the inner one with o.Inner.IntPrinter.',set:{call:{t:'o.IntPrinter(20)'},aC:{x2:517,y2:90,b:0},outP:{c:'sm good',t:'Outer.IntPrinter(v)\n→ "Outer: 20"'},inD:{c:'sm'},inP:{c:'sm'},aI:{op:0}}}
+ ]};
+
+SPECS.ifaceNil={title:'Why an interface holding a nil pointer isn\'t nil',h:220,
+ actors:{h1:B(200,8,160,24,'dynamic type','txt'),h2:B(370,8,160,24,'dynamic value','txt'),
+  r1l:B(16,40,170,52,'var e error',''),r1t:B(200,40,160,52,'nil','ghost'),r1v:B(370,40,160,52,'nil','ghost'),r1r:B(540,40,90,52,'','txt'),
+  r2l:B(16,130,170,52,'e = p\n(p *MyErr = nil)','',0),r2t:B(200,130,160,52,'*MyErr','warn',0),r2v:B(370,130,160,52,'nil','ghost',0),r2r:B(540,130,90,52,'','txt',0)},
+ steps:[
+  {code:'var e error',say:'An interface value is two words: a dynamic type and a dynamic value. A nil interface has neither.'},
+  {code:'fmt.Println(e == nil)   // true',say:'Both words are empty, so e == nil.',set:{r1r:{t:'== nil ✓',c:'txt good'}}},
+  {code:'var p *MyErr = nil\ne = p',say:'Assigning a nil *MyErr stores the type *MyErr along with the nil value.',set:{r2l:{op:1},r2t:{op:1},r2v:{op:1}}},
+  {code:'fmt.Println(e == nil)   // false!',say:'The type word is set, so e != nil. A function that returns this as error reports a failure that isn\'t there.',set:{r2r:{op:1,t:'!= nil ✗',c:'txt bad'},r2t:{c:'bad'}}},
+  {code:'func check() error {\n    var p *MyErr\n    return p     // ✗ non-nil error\n    return nil   // ✓ return a literal nil\n}',say:'Fix: on success, return a literal nil. Declare local error variables with type error, not a concrete pointer type.'}
+ ]};
+
+SPECS.errChain={title:'Wrapping builds a chain; Is and As walk it',h:250,
+ actors:{e0:B(16,24,420,50,'fmt.Errorf("load config: %w", err)','sm'),e1:B(56,104,380,48,'*fs.PathError{Op: "open", Path: "app.yaml"}','sm'),e2:B(96,184,340,48,'syscall.Errno  ENOENT','sm'),
+  u1:A(236,74,236,102,'',0),u2:A(266,152,266,182,'',0),ul1:B(244,76,120,22,'Unwrap()','txt'),ul2:B(274,156,120,22,'Unwrap()','txt'),
+  q:B(460,24,164,64,'errors.Is(err,\nfs.ErrNotExist)','acc',0),r:B(460,184,164,48,'','',0)},
+ steps:[
+  {code:'err := loadConfig()   // "load config: open app.yaml: no such file or directory"',say:'Each %w wraps the error below it. Unwrap() returns the next link, and together the links form a chain.'},
+  {code:'errors.Is(err, fs.ErrNotExist)',say:'errors.Is checks each link in turn, using == or the link\'s own Is method.',set:{q:{op:1},e0:{c:'sm warn'},r:{op:1,t:'link 0: no match'}}},
+  {code:'errors.Is(err, fs.ErrNotExist)',say:'It unwraps and checks the next link.',set:{e0:{c:'sm'},e1:{c:'sm warn'},r:{t:'link 1: no match'}}},
+  {code:'errors.Is(err, fs.ErrNotExist)   // true',say:'syscall.Errno has an Is method that reports ENOENT as matching fs.ErrNotExist, so the result is true.',set:{e1:{c:'sm'},e2:{c:'sm good'},r:{t:'link 2: match → true',c:'good'}}},
+  {code:'var pe *fs.PathError\nif errors.As(err, &pe) { fmt.Println(pe.Path) }',say:'errors.As finds the first link assignable to the target type, stores it in pe, and gives you typed access to its fields.',set:{q:{t:'errors.As(err, &pe)'},e2:{c:'sm'},e1:{c:'sm good'},r:{t:'pe.Path == "app.yaml"'}}}
+ ]};
+
+SPECS.mvs={title:'Minimal version selection',h:270,
+ actors:{you:B(16,112,130,46,'your module','acc'),Am:B(200,40,150,46,'A v1.1.0','',0),Bm:B(200,184,150,46,'B v1.0.0','',0),
+  C12:B(430,40,190,46,'needs C ≥ v1.2.0','',0),C15:B(430,184,190,46,'needs C ≥ v1.5.0','',0),res:B(430,112,190,46,'build uses C v1.5.0','good',0),lat:B(430,238,194,26,'C v1.9.0 exists: not chosen','txt',0),
+  yA:A(146,128,198,64,'',0,0),yB:A(146,142,198,206,'',0,0),aC:A(350,63,428,63,'',0,0),bC:A(350,207,428,207,'',0,0),r1:A(525,86,525,110,'good',0,0),r2:A(525,184,525,160,'good',0,0)},
+ steps:[
+  {code:'require (\n    example.com/A v1.1.0\n    example.com/B v1.0.0\n)',say:'Your go.mod requires A and B.',set:{Am:{op:1},Bm:{op:1},yA:{op:1},yB:{op:1}}},
+  {code:"// A's go.mod: require example.com/C v1.2.0",say:'A was built and tested against C v1.2.0, so that is its minimum.',set:{C12:{op:1},aC:{op:1}}},
+  {code:"// B's go.mod: require example.com/C v1.5.0",say:'B needs at least C v1.5.0.',set:{C15:{op:1},bC:{op:1}}},
+  {code:'go build',say:'Go picks the highest of the minimums, v1.5.0: the smallest version that satisfies everyone. Semver says v1.5.0 still works for A.',set:{res:{op:1},r1:{op:1},r2:{op:1},C12:{c:'ghost'},C15:{c:'ghost'}}},
+  {code:'go get example.com/C@latest   // only if YOU ask',say:'Newer releases are ignored until some go.mod asks for them. Builds are reproducible with no lock file and no solver.',set:{lat:{op:1}}}
+ ]};
+
+SPECS.channels={title:'Unbuffered vs buffered channels',h:250,
+ actors:{G1:B(16,96,140,56,'G1 (sender)',''),G2:B(484,96,140,56,'G2 (receiver)',''),pipe:B(186,90,268,68,'chan int (unbuffered)','frame acc'),
+  s0:B(266,112,44,40,'','ghost',0),s1:B(330,112,44,40,'','ghost',0),
+  tok:B(60,170,40,40,'10','dot acc',0),t1:B(60,170,40,40,'1','dot acc',0),t2:B(80,170,40,40,'2','dot acc',0),t3:B(100,170,40,40,'3','dot acc',0)},
+ steps:[
+  {code:'ch := make(chan int)',say:'An unbuffered channel stores nothing. A send and a receive have to meet.'},
+  {code:'go func() { ch <- 10 }()   // G1',say:'G1 sends, but no receiver is ready, so G1 blocks on this line.',set:{tok:{op:1,x:200,y:114},G1:{t:'G1\nblocked on send',c:'warn'}}},
+  {code:'v := <-ch                  // G2',say:'G2 receives, and the value passes straight across. Both goroutines continue. The handoff also synchronizes them.',set:{tok:{x:544,y:170},G1:{t:'G1\ncontinues',c:'good'},G2:{t:'G2\nv = 10',c:'good'}}},
+  {code:'ch := make(chan int, 2)',say:'A buffered channel has a FIFO queue. Sends block only when the queue is full.',set:{tok:{op:0},pipe:{t:'chan int (cap 2)'},s0:{op:1},s1:{op:1},G1:{t:'G1 (sender)',c:''},G2:{t:'G2\nnot reading yet',c:''}}},
+  {code:'ch <- 1; ch <- 2',say:'Two sends fill the buffer, and no receiver is needed yet.',set:{t1:{op:1,x:268,y:114},t2:{op:1,x:332,y:114},G1:{t:'G1\nnot blocked',c:'good'}}},
+  {code:'ch <- 3',say:'The buffer is full, so this send blocks until somebody receives.',set:{t3:{op:1,x:200,y:114},G1:{t:'G1\nblocked: full',c:'bad'}}},
+  {code:'<-ch   // G2 receives 1',say:'A receive takes from the front of the queue and frees a slot, so G1\'s blocked send completes.',set:{t1:{x:544,y:170},t2:{x:268},t3:{x:332},G1:{t:'G1\nsend completed',c:'good'},G2:{t:'G2\ngot 1',c:'good'}}},
+  {code:'close(ch)',say:'close means no more values. Readers drain what\'s left (2, 3), then receive the zero value with ok == false, and for-range ends. Sending on a closed channel panics.',set:{pipe:{t:'chan int (cap 2) · closed',c:'frame bad'},G1:{t:'G1\nch <- 4 panics',c:'bad'},G2:{t:'G2\ndrains 2, 3, then done',c:''}}}
+ ]};
+
+SPECS.select={title:'select: ready cases, random choice, nil to disable',h:250,
+ actors:{ch1:B(16,30,200,46,'ch1',''),ch2:B(16,106,200,46,'ch2',''),dn:B(16,182,200,46,'ctx.Done()',''),sel:B(290,96,130,66,'select','acc'),out:B(470,86,154,86,'waiting…','sm'),
+  k1:B(170,33,40,40,'v','dot good',0),k2:B(170,109,40,40,'v','dot good',0),
+  a1:A(216,53,288,114,'',0,0),a2:A(216,129,288,129,'',0,0),a3:A(216,205,288,146,'',0,0),ao:A(420,129,468,129,'acc',0,0)},
+ steps:[
+  {code:'for {\n    select {\n    case v := <-ch1:  …\n    case v := <-ch2:  …\n    case <-ctx.Done(): return ctx.Err()\n    }\n}',say:'select blocks until at least one of its cases can proceed.'},
+  {code:'// a value arrives on ch2',say:'Only ch2 is ready, so its case runs.',set:{k2:{op:1},a2:{op:1,c:'good'},ao:{op:1},out:{t:'runs:\ncase <-ch2',c:'sm good'}}},
+  {code:'// values ready on ch1 AND ch2',say:'When several cases are ready, select picks one at random, so no channel starves.',set:{k1:{op:1},a1:{op:1,c:'good'},out:{t:'random pick:\nch1 this time',c:'sm warn'}}},
+  {code:'close(ch1)',say:'A closed channel is always ready and returns the zero value with ok == false. Left alone, its case fires on every pass.',set:{k1:{op:0},k2:{op:0},a2:{op:0},ch1:{t:'ch1 (closed)',c:'bad'},a1:{c:'bad'},out:{t:'ch1 case fires\nevery time',c:'sm bad'}}},
+  {code:'case v, ok := <-ch1:\n    if !ok { ch1 = nil; continue }',say:'Set it to nil. Receiving from a nil channel blocks forever, so select stops choosing that case.',set:{ch1:{t:'ch1 = nil\ncase disabled',c:'ghost'},a1:{op:0},out:{t:'waiting…',c:'sm'}}},
+  {code:'cancel()',say:'Always give the loop an exit. When the context is cancelled, Done() closes and the loop returns. This is the standard for-select pattern.',set:{dn:{t:'ctx.Done() closed',c:'good'},a3:{op:1,c:'good'},out:{t:'return ctx.Err()',c:'sm good'}}}
+ ]};
+
+(function(){
+ var gl=['gL0','gL1','gL2'],gr=['gR0','gR1','gR2'];
+ var act=join({L:B(16,14,296,232,'Go ≤ 1.21: one i, shared','frame bad'),R:B(328,14,296,232,'Go 1.22+: new i per iteration','frame good'),iL:B(94,54,140,44,'i = 0','')},
+  each(gl,function(k){return B(32+k*92,180,80,44,'g'+k,'',0)}),
+  each(['aL0','aL1','aL2'],function(k){return A(72+k*92,180,164,100,'',0,0)}),
+  each(['iR0','iR1','iR2'],function(k){return B(344+k*92,54,80,44,'i = '+k,'',0)}),
+  each(gr,function(k){return B(344+k*92,180,80,44,'g'+k,'',0)}),
+  each(['aR0','aR1','aR2'],function(k){return A(384+k*92,180,384+k*92,100,'',0,0)}));
+ function it(k){var o={iL:{t:'i = '+k}};o['gL'+k]={op:1};o['aL'+k]={op:1};o['iR'+k]={op:1};o['gR'+k]={op:1};o['aR'+k]={op:1};return o}
+ SPECS.loopvar={title:'Loop variables and goroutines, before and after Go 1.22',h:260,actors:act,
+  steps:[
+   {code:'for i := 0; i < 3; i++ {\n    go func() { fmt.Println(i) }()\n}',say:'Iteration 0: each goroutine\'s closure captures the variable i, not its current value.',set:it(0)},
+   {code:'// iteration 1',say:'Old behavior: the same i is updated in place. New behavior: each iteration gets a fresh copy.',set:it(1)},
+   {code:'// iteration 2',say:'Three goroutines started. None has run yet.',set:it(2)},
+   {code:'// i++ → 3; i < 3 is false: loop ends',say:'Old behavior: the single i ends at 3 when the loop exits.',set:{iL:{t:'i = 3',c:'bad'}}},
+   {code:'// goroutines finally run',say:'Old: all three read the shared i and usually print 3 3 3. New: each prints its own value (in some order). Set go 1.22 or later in go.mod to get the new behavior.',set:join(each(gl,function(){return{t:'prints 3',c:'bad'}}),each(gr,function(k){return{t:'prints '+k,c:'good'}}))}
+  ]};
+})();
+
+SPECS.race={title:'A data race, and how a mutex fixes it',h:220,
+ actors:{cnt:B(240,24,160,52,'counter = 0','acc'),G1:B(16,120,230,60,'G1',''),G2:B(394,120,230,60,'G2',''),mu:B(270,124,100,52,'mutex\nfree','',0)},
+ steps:[
+  {code:'counter++   // read → add 1 → write',say:'counter++ isn\'t one step. It reads, adds 1 and writes back. Two goroutines each run it once.'},
+  {code:'// no synchronization',say:'Without a lock, both goroutines can read 0 before either one writes.',set:{G1:{t:'G1: read 0',c:'warn'},G2:{t:'G2: read 0',c:'warn'}}},
+  {code:'// G1 writes',say:'G1 writes 0 + 1.',set:{G1:{t:'G1: write 1',c:'good'},cnt:{t:'counter = 1'}}},
+  {code:'// G2 writes',say:'G2 also writes 0 + 1. Two increments ran and the result is 1: a lost update. go test -race reports this.',set:{G2:{t:'G2: write 1',c:'bad'},cnt:{t:'counter = 1 ✗\n(expected 2)',c:'bad'}}},
+  {code:'mu.Lock()\ncounter++\nmu.Unlock()',say:'With a mutex, only one goroutine at a time can be inside the critical section.',set:{cnt:{t:'counter = 0',c:'acc'},mu:{op:1,t:'mutex\nheld by G1',c:'warn'},G1:{t:'G1: Lock ✓\nread 0',c:'good'},G2:{t:'G2: Lock…\nwaiting',c:'warn'}}},
+  {code:'// G1 finishes',say:'G1 writes 1 and unlocks. Only then does G2 get the lock, and it reads the new value.',set:{G1:{t:'G1: write 1\nUnlock',c:''},cnt:{t:'counter = 1'},mu:{t:'mutex\nheld by G2'},G2:{t:'G2: Lock ✓\nread 1',c:'good'}}},
+  {code:'// G2 finishes',say:'The final value is 2. Keep critical sections short. For a single counter, atomic.Int64 also works.',set:{G2:{t:'G2: write 2\nUnlock',c:''},cnt:{t:'counter = 2 ✓',c:'good'},mu:{t:'mutex\nfree',c:''}}}
+ ]};
+
+SPECS.ctxTree={title:'The context tree: values flow up, cancellation flows down',h:260,
+ actors:{bg:B(240,14,160,42,'Background()',''),An:B(90,100,190,42,'WithCancel → A',''),Bn:B(360,100,190,42,'WithTimeout 2s → B',''),
+  A1:B(16,196,150,48,'WithValue(user)','sm'),A2:B(180,196,150,48,'WithValue(reqID)','sm'),B1:B(380,196,230,48,'WithTimeout 5s → B1','sm'),
+  bA:A(290,56,190,98,'',0),bB:A(350,56,450,98,'',0),aA1:A(160,142,95,194,'',0),aA2:A(210,142,255,194,'',0),bB1:A(455,142,495,194,'',0)},
+ steps:[
+  {code:'ctxA, cancel := context.WithCancel(context.Background())\nctxB, _ := context.WithTimeout(context.Background(), 2*time.Second)',say:'Every With… call wraps a parent and returns a new child. Contexts are immutable, so you get a tree.'},
+  {code:'UserFromContext(ctxA1)   // found',say:'Value checks the node it\'s called on first. ctxA1 holds the user.',set:{A1:{t:'WithValue(user)\nfound here ✓',c:'sm good'}}},
+  {code:'UserFromContext(ctxA2)   // not found',say:'From ctxA2 the lookup walks up through A to Background and finds nothing. Siblings are never searched.',set:{A1:{t:'WithValue(user)',c:'sm'},A2:{t:'WithValue(reqID)\nuser? → nil',c:'sm warn'},An:{c:'warn'},bg:{c:'warn'},aA2:{c:'acc'},bA:{c:'acc'}}},
+  {code:'cancel()   // A',say:'Cancelling A closes Done() on A and on every descendant. Background and the B branch are unaffected: cancellation never travels up.',set:{bg:{c:''},An:{t:'A: cancel() called',c:'bad'},A1:{t:'Done() closed',c:'sm bad'},A2:{t:'Done() closed',c:'sm bad'},aA1:{c:'bad'},aA2:{c:'bad'},bA:{c:''}}},
+  {code:'// 2 seconds pass',say:'B\'s deadline passes, so B and B1 end with ctx.Err() == context.DeadlineExceeded. B1 asked for 5 s, but a child can\'t outlive its parent.',set:{Bn:{t:'B: DeadlineExceeded',c:'bad'},B1:{t:'B1: ends at 2s too',c:'sm bad'},bB1:{c:'bad'}}}
+ ]};
+
+document.querySelectorAll('.ex[data-ex]').forEach(function(el){var s=SPECS[el.dataset.ex];if(s){try{buildEx(el,s)}catch(e){el.textContent='Explainer failed to load: '+e.message}}});
+
+/* ---------- rail, progress ---------- */
+(function(){
+ var KEY='learning-go-crash-done';
+ var done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ function render(){
+  var n=0;for(var i=1;i<=16;i++){var on=!!done[i];if(on)n++;
+   var a=document.querySelector('.rail a[data-ch="'+i+'"]');if(a)a.classList.toggle('done',on);
+   var cb=document.getElementById('done'+i);if(cb)cb.checked=on}
+  document.getElementById('progtxt').textContent=n+' of 16 chapters done';
+  document.getElementById('progbar').style.width=(n/16*100)+'%';
+ }
+ document.querySelectorAll('input[data-done]').forEach(function(cb){cb.addEventListener('change',function(){done[cb.dataset.done]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}render()})});
+ render();
+ var links=[].slice.call(document.querySelectorAll('.rail a'));
+ var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+ if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+  secs.forEach(function(s){io.observe(s)});
+ }
+ var mq=matchMedia('(max-width:900px)'),d=document.querySelector('.rail details');
+ function sync(){if(d)d.open=!mq.matches}
+ sync();if(mq.addEventListener)mq.addEventListener('change',sync);
+ links.forEach(function(l){l.addEventListener('click',function(){if(mq.matches&&d)d.open=false})});
+})();
+</script>
+
+</body></html>

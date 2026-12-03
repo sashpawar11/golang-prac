@@ -84,6 +84,35 @@ func main() {
 		fmt.Println("Expression: ", k, " Result: ", v, "\n")
 	}
 
+	// anonymous functions
+	f := func(i int) {
+		fmt.Println("Idx  : ", i)
+	}
+
+	for i := 1; i < 10; i++ {
+		f(i)
+	}
+
+	// Another declration style for anon func
+	//
+	j := 2
+	func(j int) {
+		fmt.Println("Anon Fucntion style: ", j)
+	}(j)
+
+	// CLosure function
+	increment := counter()
+	fmt.Println(increment())
+	fmt.Println(increment()) //maintains count state
+	fmt.Println(increment()) //maintains count state
+
+	// callbacks
+	nums := []int{1, 2, 3, 4, 5}
+	squaredNums := sliceOperation(nums, func(i int) int {
+		return i * i
+	})
+	fmt.Println(squaredNums)
+
 }
 
 // func <funcnam>(<params : type>) <returntype> {}
@@ -131,3 +160,22 @@ func add(a int, b int) int { return a + b }
 func sub(a int, b int) int { return a - b }
 func mul(a int, b int) int { return a * b }
 func div(a int, b int) int { return a / b }
+
+// / Closures ( functions maintaining their own state/ closures over vairbles
+func counter() func() int {
+	count := 0
+	return func() int { // this func is a closure -  can access the count variable w
+		count++
+		return count
+	}
+}
+
+// / Callback functions with anon function as aparameter
+func sliceOperation(x []int, op func(int) int) []int {
+	results := make([]int, len(x))
+
+	for i, v := range x {
+		results[i] = op(v)
+	}
+	return results
+}
