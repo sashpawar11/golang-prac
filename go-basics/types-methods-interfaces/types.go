@@ -19,6 +19,20 @@ func (s *Square) UpdateLength(l int) {
 	s.length = l
 }
 
+// Derived Types
+type Human struct {
+	gender string
+}
+
+func (h Human) GetGender() string {
+	return h.gender
+}
+
+// derived from user-defined type Human
+// This is not inheritance - they are different types and dont share methods(only fields are shared) - go does not support inheritance
+// Go supports composition and promotion instead
+type Student Human
+
 func main() {
 
 	////// TYPES
@@ -34,5 +48,9 @@ func main() {
 	fmt.Println(mySquare.CalcArea())
 	mySquare.UpdateLength(16)
 	fmt.Println(mySquare.CalcArea())
+
+	s := Student{gender: "male"}
+	fmt.Println(s.gender) // go promotes fields
+	/// s.GetGender() inaccessible
 
 }
