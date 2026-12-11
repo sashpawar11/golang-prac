@@ -77,7 +77,7 @@ func main() {
 		&Bike{model: "Hyabuza", horsepower: 1200, state: 1},
 	}
 
-	wg.Add(3) //waitgroup counter
+	wg.Add(3) //waitgroup counter // no of goroutines specified
 
 	ProcessVehicles(vehicleFleet, &wg)
 
