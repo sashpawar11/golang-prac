@@ -22,7 +22,7 @@ func ProcessUserPost(ctx context.Context, postId int) {
 }
 func GetUserPost(postId int) {
 
-	// create context (simualte http request)
+	// create derived context (simualte http request)
 	ctx := context.WithValue(context.Background(), UserID, 2412412)
 
 	ProcessUserPost(ctx, postId)

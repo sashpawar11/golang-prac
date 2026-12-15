@@ -18,7 +18,7 @@ import (
 func SimulateLongTask(ctx context.Context) {
 
 	// The for-select loop is a standard Go pattern for background workers.
-	// for is basically while loop
+	// for {} is basically while loop
 	/*  select looks like a switch statement, but it works exclusively with channels:
 	-------It checks all its case channel operations to see which ones are ready to send or receive.
 	------If no channel is ready, it normally pauses (blocks) until one is.
