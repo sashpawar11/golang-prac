@@ -9,6 +9,7 @@ import (
 
 ////// Context allows to signal that an operation can be cancelled.
 // A deadline can be defied with a context, specifying the maximum type for a operation to complete
+// Deadline types -> WithTimeout, WithDeadline, WithCancel
 // Can be used to carry arbitrary values
 /// Context should be passed as first argument of a func
 // Common usecases is in HTTP servers
@@ -20,9 +21,12 @@ func SimulateLongTask(ctx context.Context) {
 	// The for-select loop is a standard Go pattern for background workers.
 	// for {} is basically while loop
 	/*  select looks like a switch statement, but it works exclusively with channels:
-	-------It checks all its case channel operations to see which ones are ready to send or receive.
-	------If no channel is ready, it normally pauses (blocks) until one is.
-	------Because this code includes a default case, it never pauses—if <-ctx.Done() isn't ready, it immediately runs the default block instead. */
+		-------It checks all its case channel operations to see which ones are ready to send or receive.
+		------If no channel is ready, it normally pauses (blocks) until one is.
+		------Because this code includes a default case, it never pauses—if <-ctx.Done() isn't ready, it immediately runs the default block instead.
+	    ------ In GO, all select cases executes simaltenausly, depending on whichever case is ready first.
+
+	*/
 
 	// infinite loop
 	for {
