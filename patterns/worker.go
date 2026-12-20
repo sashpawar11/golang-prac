@@ -21,11 +21,11 @@ func worker(workerID int, jobs <-chan int, results chan<- int) {
 func main() {
 
 	const numOfJobs = 5
-	jobs := make(chan int, numOfJobs)    // bufferred chanel of size 5 ( queue)
+	jobs := make(chan int, numOfJobs)    // bufferred chanel of size 5 ( queue)  // basically this would be our job queue which workers listen to
 	results := make(chan int, numOfJobs) // buffferred channel of size 5 (quuee)
 
 	for w := 1; w <= 3; w++ {
-		/// this will initialize 3 worker goroutines, which will be blocked/waiting to receive value on the channel ( for range jobs loop)
+		/// this will initialize 3 worker goroutines, which will be blocked/waiting to receive job from the  jobs channel ( for range jobs loop)
 		go worker(w, jobs, results)
 	}
 
