@@ -24,13 +24,13 @@ type Vehicle struct {
 
 func (v *Vehicle) UpdatePrice(amount int) {
 	v.mu.Lock() /// blocking lock
-	defer v.mu.Unlock()
+	//	defer v.mu.Unlock()
 	v.price += amount
 }
 
 func (v *Vehicle) GetPrice() int {
 	v.mu.RLock() //// Read Lock - non blocking
-	defer v.mu.RUnlock()
+	//	defer v.mu.RUnlock()
 	return v.price
 }
 
