@@ -30,7 +30,7 @@ func main() {
 	}
 
 	for j := 1; j <= numOfJobs; j++ {
-		jobs <- j
+		jobs <- j /// write job to job queue (channel)
 	}
 
 	close(jobs)

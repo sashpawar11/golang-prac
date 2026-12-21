@@ -11,6 +11,7 @@ func main() {
 	// map[key]value
 	// Internally, go uses hash maps or hash tables to implement maps
 
+	// Maps are not concurrent safe
 	//Declaration
 
 	var nilMap map[int]string // key int type, values string type
